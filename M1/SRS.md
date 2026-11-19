@@ -1,13 +1,6 @@
 SRS containing exactly 5 features and 15 requirements.
 
-# Software Requirements Specification for <Project>
-
-**Version:** 1.0 approved  
-**Prepared by:** <author>  
-**Organization:** <organization>  
-**Date created:** <date created>
-
----
+# Software Requirements Specification for ClinicBook
 
 ## Table of Contents
 
