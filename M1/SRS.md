@@ -1,1 +1,177 @@
 SRS containing exactly 5 features and 15 requirements.
+
+# Software Requirements Specification for <Project>
+
+**Version:** 1.0 approved  
+**Prepared by:** <author>  
+**Organization:** <organization>  
+**Date created:** <date created>
+
+---
+
+## Table of Contents
+
+- [Table of Contents](#table-of-contents)
+- [Revision History](#revision-history)
+- [1. Introduction](#1-introduction)
+  - [1.1 Purpose](#11-purpose)
+  - [1.2 Document Conventions](#12-document-conventions)
+  - [1.3 Intended Audience and Reading Suggestions](#13-intended-audience-and-reading-suggestions)
+  - [1.4 Product Scope](#14-product-scope)
+  - [1.5 References](#15-references)
+- [2. Overall Description](#2-overall-description)
+  - [2.1 Product Perspective](#21-product-perspective)
+  - [2.2 Product Functions](#22-product-functions)
+  - [2.3 User Classes and Characteristics](#23-user-classes-and-characteristics)
+  - [2.4 Operating Environment](#24-operating-environment)
+  - [2.5 Design and Implementation Constraints](#25-design-and-implementation-constraints)
+  - [2.6 User Documentation](#26-user-documentation)
+  - [2.7 Assumptions and Dependencies](#27-assumptions-and-dependencies)
+- [3. External Interface Requirements](#3-external-interface-requirements)
+  - [3.1 User Interfaces](#31-user-interfaces)
+  - [3.2 Hardware Interfaces](#32-hardware-interfaces)
+  - [3.3 Software Interfaces](#33-software-interfaces)
+  - [3.4 Communications Interfaces](#34-communications-interfaces)
+- [4. System Features](#4-system-features)
+  - [4.1 System Feature 1](#41-system-feature-1)
+  - [4.2 System Feature 2 (and so on)](#42-system-feature-2-and-so-on)
+- [5. Other Nonfunctional Requirements](#5-other-nonfunctional-requirements)
+  - [5.1 Performance Requirements](#51-performance-requirements)
+  - [5.2 Safety Requirements](#52-safety-requirements)
+  - [5.3 Security Requirements](#53-security-requirements)
+  - [5.4 Software Quality Attributes](#54-software-quality-attributes)
+  - [5.5 Business Rules](#55-business-rules)
+- [6. Other Requirements](#6-other-requirements)
+- [Appendix A: Glossary](#appendix-a-glossary)
+- [Appendix B: Analysis Models](#appendix-b-analysis-models)
+- [Appendix C: To Be Determined List](#appendix-c-to-be-determined-list)
+
+---
+
+## Revision History
+
+| Name | Date | Reason For Changes | Version |
+| :--- | :--- | :--- | :--- |
+| | | | |
+
+---
+
+## 1. Introduction
+
+### 1.1 Purpose
+<!-- Document target product, version/release scope, and whether this covers a full system or subsystem. -->
+
+### 1.2 Document Conventions
+<!-- Document formatting rules, highlighting conventions, and requirement priority inheritance rules. -->
+
+### 1.3 Intended Audience and Reading Suggestions
+<!-- Identify target reader roles, document organization, and recommended reading order by role. -->
+
+### 1.4 Product Scope
+<!-- Summarize product overview, benefits, objectives, goals, and alignment with business goals. -->
+
+### 1.5 References
+<!-- List referenced documents, standards, specs, or URLs with full identifying details. -->
+
+---
+
+## 2. Overall Description
+
+### 2.1 Product Perspective
+<!-- Describe product origin/context, relationship to existing systems or larger systems, and key interfaces. -->
+
+### 2.2 Product Functions
+<!-- Provide a high-level summary of major product functions and how functional groups relate. -->
+
+### 2.3 User Classes and Characteristics
+<!-- Identify anticipated user groups, their traits/privileges/expertise, and relative importance. -->
+
+### 2.4 Operating Environment
+<!-- Specify target hardware, operating system versions, and coexisting software components. -->
+
+### 2.5 Design and Implementation Constraints
+<!-- Record policies, hardware limits, tech/database choices, protocols, security, and coding standards. -->
+
+### 2.6 User Documentation
+<!-- List accompanying user-facing documentation deliverables and expected formats or standards. -->
+
+### 2.7 Assumptions and Dependencies
+<!-- Capture assumed conditions and external project/component dependencies. -->
+
+---
+
+## 3. External Interface Requirements
+
+### 3.1 User Interfaces
+<!-- Define logical UI traits, style guides, layout rules, standard controls/shortcuts, and error display rules. -->
+
+### 3.2 Hardware Interfaces
+<!-- Define logical/physical hardware interfaces, supported devices, data/control flows, and protocols. -->
+
+### 3.3 Software Interfaces
+<!-- Define connections to external software/databases/libraries, data exchanges, and sharing rules. -->
+
+### 3.4 Communications Interfaces
+<!-- Define communication channels, protocols, message formats, security/encryption, and sync/rate rules. -->
+
+---
+
+## 4. System Features
+<!-- Organize functional requirements by feature, use case, mode, user/object class, or hierarchy. -->
+
+### 4.1 System Feature 1
+<!-- Replace heading with a concise feature name. -->
+
+#### 4.1.1 Description and Priority
+<!-- Provide a brief feature summary and priority level/ratings. -->
+
+#### 4.1.2 Stimulus/Response Sequences
+<!-- List user actions and corresponding system responses for this feature. -->
+
+#### 4.1.3 Functional Requirements
+<!-- Itemize detailed, testable functional requirements using unique IDs (e.g., REQ-1, REQ-2) and TBD where pending. -->
+
+- **REQ-1:** 
+- **REQ-2:** 
+
+### 4.2 System Feature 2 (and so on)
+<!-- Duplicate the 4.1 subsection structure for additional system features. -->
+
+---
+
+## 5. Other Nonfunctional Requirements
+
+### 5.1 Performance Requirements
+<!-- Specify quantitative performance targets, timing constraints, and rationale. -->
+
+### 5.2 Safety Requirements
+<!-- Specify loss/harm safeguards, prohibited actions, safety regulations, and certifications. -->
+
+### 5.3 Security Requirements
+<!-- Specify access/authentication rules, data protection/privacy controls, regulations, and certifications. -->
+
+### 5.4 Software Quality Attributes
+<!-- Specify measurable quality targets (e.g., availability, maintainability, usability) and trade-off priorities. -->
+
+### 5.5 Business Rules
+<!-- List operational/domain rules governing roles, eligibility, or workflows. -->
+
+---
+
+## 6. Other Requirements
+<!-- Capture any remaining requirements (e.g., data migration, localization, legal, reuse) or custom sections. -->
+
+---
+
+## Appendix A: Glossary
+<!-- Define domain terms, acronyms, and abbreviations used in the SRS. -->
+
+---
+
+## Appendix B: Analysis Models
+<!-- Reference or embed diagrams/models such as DFDs, class diagrams, state diagrams, or ERDs. -->
+
+---
+
+## Appendix C: To Be Determined List
+<!-- Maintain a numbered list of open TBD items to track until resolved. -->
