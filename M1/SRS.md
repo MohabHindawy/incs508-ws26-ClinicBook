@@ -1,6 +1,6 @@
-SRS containing exactly 5 features and 15 requirements.
-
 # Software Requirements Specification for ClinicBook
+
+---
 
 ## Table of Contents
 
@@ -26,8 +26,26 @@ SRS containing exactly 5 features and 15 requirements.
   - [3.3 Software Interfaces](#33-software-interfaces)
   - [3.4 Communications Interfaces](#34-communications-interfaces)
 - [4. System Features](#4-system-features)
-  - [4.1 System Feature 1](#41-system-feature-1)
-  - [4.2 System Feature 2 (and so on)](#42-system-feature-2-and-so-on)
+  - [4.1 System Feature 1: <Feature 1 Name>](#41-system-feature-1-feature-1-name)
+    - [4.1.1 Description and Priority](#411-description-and-priority)
+    - [4.1.2 Stimulus/Response Sequences](#412-stimulusresponse-sequences)
+    - [4.1.3 Functional Requirements](#413-functional-requirements)
+  - [4.2 System Feature 2: <Feature 2 Name>](#42-system-feature-2-feature-2-name)
+    - [4.2.1 Description and Priority](#421-description-and-priority)
+    - [4.2.2 Stimulus/Response Sequences](#422-stimulusresponse-sequences)
+    - [4.2.3 Functional Requirements](#423-functional-requirements)
+  - [4.3 System Feature 3: <Feature 3 Name>](#43-system-feature-3-feature-3-name)
+    - [4.3.1 Description and Priority](#431-description-and-priority)
+    - [4.3.2 Stimulus/Response Sequences](#432-stimulusresponse-sequences)
+    - [4.3.3 Functional Requirements](#433-functional-requirements)
+  - [4.4 System Feature 4: <Feature 4 Name>](#44-system-feature-4-feature-4-name)
+    - [4.4.1 Description and Priority](#441-description-and-priority)
+    - [4.4.2 Stimulus/Response Sequences](#442-stimulusresponse-sequences)
+    - [4.4.3 Functional Requirements](#443-functional-requirements)
+  - [4.5 System Feature 5: <Feature 5 Name>](#45-system-feature-5-feature-5-name)
+    - [4.5.1 Description and Priority](#451-description-and-priority)
+    - [4.5.2 Stimulus/Response Sequences](#452-stimulusresponse-sequences)
+    - [4.5.3 Functional Requirements](#453-functional-requirements)
 - [5. Other Nonfunctional Requirements](#5-other-nonfunctional-requirements)
   - [5.1 Performance Requirements](#51-performance-requirements)
   - [5.2 Safety Requirements](#52-safety-requirements)
@@ -112,23 +130,80 @@ SRS containing exactly 5 features and 15 requirements.
 ## 4. System Features
 <!-- Organize functional requirements by feature, use case, mode, user/object class, or hierarchy. -->
 
-### 4.1 System Feature 1
-<!-- Replace heading with a concise feature name. -->
+### 4.1 System Feature 1: <Feature 1 Name>
 
 #### 4.1.1 Description and Priority
-<!-- Provide a brief feature summary and priority level/ratings. -->
+<!-- Provide a brief feature summary and priority level/ratings (High/Medium/Low; optional benefit, penalty, cost, risk ratings on a 1–9 scale). -->
 
 #### 4.1.2 Stimulus/Response Sequences
 <!-- List user actions and corresponding system responses for this feature. -->
 
 #### 4.1.3 Functional Requirements
-<!-- Itemize detailed, testable functional requirements using unique IDs (e.g., REQ-1, REQ-2) and TBD where pending. -->
+<!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
 - **REQ-1:** 
 - **REQ-2:** 
+- **REQ-3:** 
 
-### 4.2 System Feature 2 (and so on)
-<!-- Duplicate the 4.1 subsection structure for additional system features. -->
+### 4.2 System Feature 2: <Feature 2 Name>
+
+#### 4.2.1 Description and Priority
+<!-- Provide a brief feature summary and priority level/ratings. -->
+
+#### 4.2.2 Stimulus/Response Sequences
+<!-- List user actions and corresponding system responses for this feature. -->
+
+#### 4.2.3 Functional Requirements
+<!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
+
+- **REQ-4:** 
+- **REQ-5:** 
+- **REQ-6:** 
+
+### 4.3 System Feature 3: <Feature 3 Name>
+
+#### 4.3.1 Description and Priority
+<!-- Provide a brief feature summary and priority level/ratings. -->
+
+#### 4.3.2 Stimulus/Response Sequences
+<!-- List user actions and corresponding system responses for this feature. -->
+
+#### 4.3.3 Functional Requirements
+<!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
+
+- **REQ-7:** 
+- **REQ-8:** 
+- **REQ-9:** 
+
+### 4.4 System Feature 4: <Feature 4 Name>
+
+#### 4.4.1 Description and Priority
+<!-- Provide a brief feature summary and priority level/ratings. -->
+
+#### 4.4.2 Stimulus/Response Sequences
+<!-- List user actions and corresponding system responses for this feature. -->
+
+#### 4.4.3 Functional Requirements
+<!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
+
+- **REQ-10:** 
+- **REQ-11:** 
+- **REQ-12:** 
+
+### 4.5 System Feature 5: <Feature 5 Name>
+
+#### 4.5.1 Description and Priority
+<!-- Provide a brief feature summary and priority level/ratings. -->
+
+#### 4.5.2 Stimulus/Response Sequences
+<!-- List user actions and corresponding system responses for this feature. -->
+
+#### 4.5.3 Functional Requirements
+<!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
+
+- **REQ-13:** 
+- **REQ-14:** 
+- **REQ-15:** 
 
 ---
 
