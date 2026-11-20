@@ -1,4 +1,4 @@
-# incs508-ws26-clinicbook
+# incs508-ws26-ClinicBook
 
 **Assigned Case:** ClinicBook
 
