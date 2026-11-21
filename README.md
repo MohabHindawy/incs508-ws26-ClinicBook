@@ -11,5 +11,5 @@
 | 16009623 | Mohammed Fady | [mohammedrizk16008623](https://github.com/mohammedrizk16008623) |
 | 16002450 | Yassin Ahmed | [yassinyahya](https://github.com/yassinyahya) |
 | 16003110 | Moaz Abozaid | [moazabozaid1](https://github.com/moazabozaid1) |
-| 16004357 | Sam Shady | [student-six](https://github.com/student-six) |
+| 16004357 | Sam Shady | [SamBostawros](https://github.com/SamBostawros) |
 | 16001331 | Yusuf Eser | [YusufUgurhan](https://github.com/YusufUgurhan) |
