@@ -143,7 +143,8 @@
 
 - **REQ-1:** 
 - **REQ-2:** 
-- **REQ-3:** 
+- **REQ-3:**
+- **REQ-4:**  
 
 ### 4.2 System Feature 2: Role-Based Data Visibility
 
@@ -156,9 +157,9 @@
 #### 4.2.3 Functional Requirements
 <!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **REQ-4:** 
 - **REQ-5:** 
-- **REQ-6:** 
+- **REQ-6:**
+- **REQ-7:** 
 
 ### 4.3 System Feature 3: Appointment Reminders
 
@@ -171,7 +172,6 @@
 #### 4.3.3 Functional Requirements
 <!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **REQ-7:** 
 - **REQ-8:** 
 - **REQ-9:** 
 
