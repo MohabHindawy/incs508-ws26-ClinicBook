@@ -30,19 +30,19 @@
     - [4.1.1 Description and Priority](#411-description-and-priority)
     - [4.1.2 Stimulus/Response Sequences](#412-stimulusresponse-sequences)
     - [4.1.3 Functional Requirements](#413-functional-requirements)
-  - [4.2 System Feature 2: Role-Based Data Visibility](#42-system-feature-2-role-based-data-visibility)
+  - [4.2 System Feature 2: Appointment Reminders](#42-system-feature-2-appointment-reminders)
     - [4.2.1 Description and Priority](#421-description-and-priority)
     - [4.2.2 Stimulus/Response Sequences](#422-stimulusresponse-sequences)
     - [4.2.3 Functional Requirements](#423-functional-requirements)
-  - [4.3 System Feature 3: Appointment Reminders](#43-system-feature-3-appointment-reminders)
+  - [4.3 System Feature 3: Role-Based Data Visibility](#43-system-feature-3-role-based-data-visibility)
     - [4.3.1 Description and Priority](#431-description-and-priority)
     - [4.3.2 Stimulus/Response Sequences](#432-stimulusresponse-sequences)
     - [4.3.3 Functional Requirements](#433-functional-requirements)
-  - [4.4 System Feature 4: MediDesk Synchronization](#44-system-feature-4-medidesk-synchronization)
+  - [4.4 System Feature 4: No-Show and Late-Cancellation Handling](#44-system-feature-4-no-show-and-late-cancellation-handling)
     - [4.4.1 Description and Priority](#441-description-and-priority)
     - [4.4.2 Stimulus/Response Sequences](#442-stimulusresponse-sequences)
     - [4.4.3 Functional Requirements](#443-functional-requirements)
-  - [4.5 System Feature 5: No-Show and Late-Cancellation Handling](#45-system-feature-5-no-show-and-late-cancellation-handling)
+  - [4.5 System Feature 5: MediDesk Synchronization](#45-system-feature-5-medidesk-synchronization)
     - [4.5.1 Description and Priority](#451-description-and-priority)
     - [4.5.2 Stimulus/Response Sequences](#452-stimulusresponse-sequences)
     - [4.5.3 Functional Requirements](#453-functional-requirements)
@@ -143,10 +143,9 @@
 
 - **REQ-1:** 
 - **REQ-2:** 
-- **REQ-3:**
-- **REQ-4:**  
+- **REQ-3:** 
 
-### 4.2 System Feature 2: Role-Based Data Visibility
+### 4.2 System Feature 2: Appointment Reminders
 
 #### 4.2.1 Description and Priority
 <!-- Provide a brief feature summary and priority level/ratings. -->
@@ -157,11 +156,11 @@
 #### 4.2.3 Functional Requirements
 <!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
+- **REQ-4:** 
 - **REQ-5:** 
-- **REQ-6:**
-- **REQ-7:** 
+- **REQ-6:** 
 
-### 4.3 System Feature 3: Appointment Reminders
+### 4.3 System Feature 3: Role-Based Data Visibility
 
 #### 4.3.1 Description and Priority
 <!-- Provide a brief feature summary and priority level/ratings. -->
@@ -172,10 +171,11 @@
 #### 4.3.3 Functional Requirements
 <!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
+- **REQ-7:** 
 - **REQ-8:** 
 - **REQ-9:** 
 
-### 4.4 System Feature 4: MediDesk Synchronization
+### 4.4 System Feature 4: No-Show and Late-Cancellation Handling
 
 #### 4.4.1 Description and Priority
 <!-- Provide a brief feature summary and priority level/ratings. -->
@@ -190,7 +190,7 @@
 - **REQ-11:** 
 - **REQ-12:** 
 
-### 4.5 System Feature 5: No-Show and Late-Cancellation Handling
+### 4.5 System Feature 5: MediDesk Synchronization
 
 #### 4.5.1 Description and Priority
 <!-- Provide a brief feature summary and priority level/ratings. -->
