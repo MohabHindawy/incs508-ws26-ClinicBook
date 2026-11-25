@@ -163,17 +163,28 @@
 ### 4.3 System Feature 3: Role-Based Data Visibility
 
 #### 4.3.1 Description and Priority
-<!-- Provide a brief feature summary and priority level/ratings. -->
+**Priority: High**
+Role based Data visibility control that regulates the appointment and patient information which the particular user group (patient, receptionist, general physician, nurse, and psychologist) can access or change within the application, encrypts all the stored and communicated booking information, and removes any identifiable or health care information from outgoing reminders.
 
 #### 4.3.2 Stimulus/Response Sequences
-<!-- List user actions and corresponding system responses for this feature. -->
+**Stimulus 1:** The authenticated user requests to view the booking details for which he/she is authorized to view per BR-01 (Section 5.5).
+
+**Response:** The system fetches the encrypted booking and displays data only from those data fields which are accessible to the user’s role.
+
+**Stimulus 2:** The authenticated user tries to view the data field or perform any action (booking, rescheduling, cancellation, or arrival marking), which is not allowed for the user’s role according to BR-01 or BR-02 (Section 5.5).
+
+**Response:** The system prevents the operation and displays an access denied message to the user.
+
+**Stimulus 3:** Triggering of feature F2 results in the generation of an outbound appointment reminder for an existing booking.
+
+**Response:** The system removes the identity information of the patient, patient contacts, appointment type, assigned clinician, and no-show history from the message and sends only neutral booking fields specified by F2 *(to be replaced by actual fields when F2 is done)*.
 
 #### 4.3.3 Functional Requirements
-<!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **REQ-7:** 
-- **REQ-8:** 
-- **REQ-9:** 
+- **REQ-7 \[FR]:** The system must restrict access to the views and actions associated with a given role in the Data Visibility Matrix (BR-01, 5.5) and Role Actions Matrix (BR-02, 5.5) and deny any unauthorized access request and display an access denied message to the user.
+- **REQ-8 \[C]:** The system must encrypt all booking records stored and transmitted that contain patient identity, patient contact, appointment type, assigned clinician, and no-show history according to the University IT cryptographic baseline (TBD-01, Appendix C).
+- **REQ-9 \[FR]:** The system must ensure that patient identity, patient contact, appointment type, assigned clinician, and no-show history are not visible in any reminder about appointments, showing only the neutral booking fields specified by F2 *(to be replaced by actual fields when F2 is done)*.
+
 
 ### 4.4 System Feature 4: No-Show and Late-Cancellation Handling
 
