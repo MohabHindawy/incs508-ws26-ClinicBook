@@ -141,9 +141,9 @@
 #### 4.1.3 Functional Requirements
 <!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **REQ-1:** 
-- **REQ-2:** 
-- **REQ-3:** 
+- **R01:** 
+- **R02:** 
+- **R03:** 
 
 ### 4.2 System Feature 2: Appointment Reminders
 
@@ -156,9 +156,9 @@
 #### 4.2.3 Functional Requirements
 <!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **REQ-4:** 
-- **REQ-5:** 
-- **REQ-6:** 
+- **R04:** 
+- **R05:** 
+- **R06:** 
 
 ### 4.3 System Feature 3: Role-Based Data Visibility
 
@@ -181,9 +181,9 @@ Role based Data visibility control that regulates the appointment and patient in
 
 #### 4.3.3 Functional Requirements
 
-- **REQ-7 \[FR]:** The system must restrict access to the views and actions associated with a given role in the Data Visibility Matrix (BR-01, 5.5) and Role Actions Matrix (BR-02, 5.5) and deny any unauthorized access request and display an access denied message to the user.
-- **REQ-8 \[C]:** The system must encrypt all booking records stored and transmitted that contain patient identity, patient contact, appointment type, assigned clinician, and no-show history according to the University IT cryptographic baseline (TBD-01, Appendix C).
-- **REQ-9 \[FR]:** The system must ensure that patient identity, patient contact, appointment type, assigned clinician, and no-show history are not visible in any reminder about appointments, showing only the neutral booking fields specified by F2 *(to be replaced by actual fields when F2 is done)*.
+- **R07 \[FR]:** The system must restrict access to the views and actions associated with a given role in the Data Visibility Matrix (BR-01, 5.5) and Role Actions Matrix (BR-02, 5.5) and deny any unauthorized access request and display an access denied message to the user.
+- **R08 \[C]:** The system must encrypt all booking records stored and transmitted that contain patient identity, patient contact, appointment type, assigned clinician, and no-show history according to the University IT cryptographic baseline (TBD-01, Appendix C).
+- **R09 \[FR]:** The system must ensure that patient identity, patient contact, appointment type, assigned clinician, and no-show history are not visible in any reminder about appointments, showing only the neutral booking fields specified by F2 *(to be replaced by actual fields when F2 is done)*.
 
 
 ### 4.4 System Feature 4: No-Show and Late-Cancellation Handling
@@ -197,9 +197,9 @@ Role based Data visibility control that regulates the appointment and patient in
 #### 4.4.3 Functional Requirements
 <!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **REQ-10:** 
-- **REQ-11:** 
-- **REQ-12:** 
+- **R10:** 
+- **R11:** 
+- **R12:** 
 
 ### 4.5 System Feature 5: MediDesk Synchronization
 
@@ -212,9 +212,9 @@ Role based Data visibility control that regulates the appointment and patient in
 #### 4.5.3 Functional Requirements
 <!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **REQ-13:** 
-- **REQ-14:** 
-- **REQ-15:** 
+- **R13:** 
+- **R14:** 
+- **R15:** 
 
 ---
 
