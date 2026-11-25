@@ -133,32 +133,86 @@
 ### 4.1 System Feature 1: Appointment Booking, Rescheduling and Canceling
 
 #### 4.1.1 Description and Priority
-<!-- Provide a brief feature summary and priority level/ratings (High/Medium/Low; optional benefit, penalty, cost, risk ratings on a 1–9 scale). -->
+<!-- Provide a brief feature summary and priority level/ratings (High/Medium/Low; optional benefit, penalty, cost, risk ratings on a 1–9 scale). --> 
+Patients, meaning enrolled students and university employees, use ClinicBook to find a free slot and to book, reschedule, or cancel their own appointments so they no longer have to phone the reception team. This feature is the main way the project meets BG01 and BG03.
+Priority level: High (benefit 9, penalty 9, cost 6, risk 5).
+
+The following rules apply to this feature. There are three appointment types: general consultation with physician (within 15 minutes), a nurse appointment(15 minutes), and a counseling session with the psychologist (50 minutes). The UHC is open Monday to Friday from 8:00 A.M to 4:00 P.M, so, the last 15-minute slot starts at 3:45 P.M and the last counseling slot starts at 3:10 P.M. A slot can be booked from 1 hour before it starts up to 14 days ahead, or up to 28 days ahead for counseling. A patient can hold at most 2 future appointments, and only 1 of them can be a counseling session. Appointments can be rescheduled or canceled online up until their start time. Whether a cancelation counts as late, and what happens after that is defined in F4.
+
+ClinicBook supports English and German across the whole system. The patient picks a language in their profile and every feature, including the reminders in F2, uses that choice. For planing we expect about 15,000 students and 2,500 employees with peaks in Monday mornings in the first 4 weeks of each semester and during flu season (November to February). The measureable targets for these peaks are in section 5.
+
+This feature doesn't cover keeping availability up to-date, with MediDesk(F5), what reception staff and clinicians can see (F3), or the consequences of a late cancelation(F4).
 
 #### 4.1.2 Stimulus/Response Sequences
-<!-- List user actions and corresponding system responses for this feature. -->
+<!-- List user actions and corresponding system responses for this feature. --> 
+1. The patient opens ClinicBook. The system sends them to the university login (R03).
+2. The patient chooses "Book appoinment" and selects an appointment type. The system shows the free slot of that type within the allowed booking window.
+3. The patient picks a slot and confirms. The system books the appointment and shows a confirmation with the date, time, type, and booking number.
+4. The patient opens "My appointments" and chooses "reschedule". The system shows free slots of the same type. Once the patient pciks one, the system moves booking and releases the old slot.
+5. The patient chooses "Canceled" either from "My appointments" or from the link in a reminder(R05). The system asks them to confirm, then cancels the appointment and releases the slot.
 
 #### 4.1.3 Functional Requirements
 <!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **R01:** 
-- **R02:** 
-- **R03:** 
+- **R01:** The system shall let a logged-in patient view free slots and book an appointment of type general consultation, nurse appointment, or counseling session. The slot must start at least 1 hour and at most 14 days after the time of booking (28 days for counseling) and fall within opening hours. The booking is only allowed if the patient wouldn't then hold more than 2 future appointments or more than 1 future counseling session.
+Classification: FR
+Case Trace: In-scope "Booking...Appointments" and "Viewing Available appointment slots" (BG1, BG3).
+Prototype Trace: P-Book, P-Slots, P-Confirm.
+Test: Booking a counseling session 27 days ahead works. Booking a general consultation 15 days ahead is refused, and so is booking a slot that starts in 30 minutes. A third future appointment is rejected and so is a second future counseling session.
 
+- **R02:** The system shall let a logged-in patient reschedule their own appointment to another free slot of the same type, or cancel it, at any time before its start time. The freed slot shall become available for booking immediately.
+Classification: FR.
+Case Trace: In-scope "changing, and canceling appointments"; BG1,BG3.
+Prototype Trace: P-MyAppointments, P-Reschedule, P-CancelConfirm.
+Test: Cancelling 1 minute before the start time works, and the slot shows as free straight away. Cancelling after the start time is refused. Rescheduling a nurse appointment only offers nurse slots.
+
+- **R03:** Patients shall log in to ClinicBook only via their existing university account (single sign-on). ClinicBook shall not create nor store its own patient passwords, and a person without an active university account shall not be able to login. 
+Classification: C.
+Case Trace: Known Constraint "Patients must log in using their existing university account".
+Prototype Trace: P-Login.
+Test: Opening ClinicBook redirects to the university's SSO page. A deactivated test account is refused. The database has no password field for patience.
 ### 4.2 System Feature 2: Appointment Reminders
 
 #### 4.2.1 Description and Priority
 <!-- Provide a brief feature summary and priority level/ratings. -->
+ClinicBook reminds patients about their upcoming appointments and lets them confirm that they will attend, so fewer booked slots go to waste. This feature is the main way the project meets BG2.
+
+Priority: High (Benefit 8, Penalty 7, Cost 3, Risk 3)
+
+Reminders are sent by email to the patient's univeristy address. Every patient already has one, and email costs nothing per message, which suits the fixed budget. We decided against SMS because each message would cost money.
+
+The first reminder goes out 48 hours before the appointment and the second 3 hours before. If a reminder's send time has already passed when the appointment is booked, that remninder is skipped. The first reminder includes a "Confirm attendance" link and a "Cancel" link, and confirming is optional. Reminders are written in the language the patient chose under F1.
+
+This feature does not cover cancelling itself, even when the patient starts from a reminder (that is F1,R02). It also does not conver the rule that reminders must not contain health information (F3) or what happens when a patient does not attend (F4).
 
 #### 4.2.2 Stimulus/Response Sequences
 <!-- List user actions and corresponding system responses for this feature. -->
+1. An appointment is 48 hours away. The system sends the first reminder email with the date, time, appointment type, location, and the Confirm and Cancel links.
+2. The patient clicks "Confirm attendance". The system marks the appointment as confirmed and shows a confirmation page.
+3. The patient clicks "Cancel". The system asks them to log in (R03) and then opens the cancellation step from R02.
+4. The appointment is 3 hours away. The system sends the second reminder email, without links.
+5. The appointment is rescheduled or cancelled. The system withdraws any reminders still pending for the old time,and after a reschedule it schedules new ones for the new time.
 
 #### 4.2.3 Functional Requirements
 <!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **R04:** 
-- **R05:** 
-- **R06:** 
+- **R04:** The system shall send a reminder email to the patient's university email address 48 hours before each booked appointment, in the patient's chosen language. Any reminder whose send time has already passed when the appointment is booked shall be skipped. When an appointment is cancelled or rescheduled, the system shall withdraw or reschedule its pending reminders.
+Classification: FR.
+Case trace: In scope "Sending appointment reminders";BG2
+Prototype trace: P-ReminderEmail
+Test: An appointment booked 5 days ahead get two emails, one at 48 hours and one at 3 hours. An appointment booked 24 hours ahead only gets the 3-hour email. Rescheduling replaces both reminders. A patient with English selected receives the email in English.
+
+- **R05:** The 48-hour reminder shall contain a single-use "Confirm attendance" link and a "Cancel" link. Using the confirm link before the appointment starts shall mark the appointment as confirmed without the patient having to log in. The cancel link shall lead to the cancellation function in R02.
+Classification:FR.
+Case trace: In Scope "Sending appointment reminders";BG2
+Prototype trace: P-ReminderEmail, P-confirmed
+Test: Clicking Confirm marks the appointment as confirmed. Clicking the same link a second time does nothing. Clicking it after the start time is refused. Clicking Cancel while logged out shows the login page first and then the R02 cancel screen.
+
+- **R06:** At least 99% of reminder emails in a calendar month shall be handed to the university mail server with 10 minutes of their scheduled send time.
+Classification: NFR.
+Case trace: BG2 (a reminder that arrives late does not prevent a missed appointment)
+Prototype trace: None, since this is back-end behaviour checked through the send log 
+Test: Compare scheduled and actual send times in the mail log over one month, or during a load test of 1,000 reminders. The requirement fails if fewer than 99% go out within 10 minutes.
 
 ### 4.3 System Feature 3: Role-Based Data Visibility
 
