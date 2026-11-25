@@ -164,7 +164,7 @@
 
 #### 4.3.1 Description and Priority
 **Priority: High**
-Role based Data visibility control that regulates the appointment and patient information which the particular user group (patient, receptionist, general physician, nurse, and psychologist) can access or change within the application, encrypts all the stored and communicated booking information, and removes any identifiable or health care information from outgoing reminders.
+Role-based data visibility that regulates the appointment and patient information which the particular user group (patient, receptionist, general physician, nurse, and psychologist) can access or change within the application, encrypts all the stored and communicated booking information, and removes any identifiable or health care information from outgoing reminders (F2) or no-show warnings (F4).
 
 #### 4.3.2 Stimulus/Response Sequences
 **Stimulus 1:** The authenticated user requests to view the booking details for which he/she is authorized to view per BR-01 (Section 5.5).
@@ -181,25 +181,33 @@ Role based Data visibility control that regulates the appointment and patient in
 
 #### 4.3.3 Functional Requirements
 
-- **R07 \[FR]:** The system must restrict access to the views and actions associated with a given role in the Data Visibility Matrix (BR-01, 5.5) and Role Actions Matrix (BR-02, 5.5) and deny any unauthorized access request and display an access denied message to the user.
-- **R08 \[C]:** The system must encrypt all booking records stored and transmitted that contain patient identity, patient contact, appointment type, assigned clinician, and no-show history according to the University IT cryptographic baseline (TBD-01, Appendix C).
-- **R09 \[FR]:** The system must ensure that patient identity, patient contact, appointment type, assigned clinician, and no-show history are not visible in any reminder about appointments, showing only the neutral booking fields specified by F2 *(to be replaced by actual fields when F2 is done)*.
+- **R07 \[FR]:** The system must restrict access to the views and actions associated with a given role in the Data Visibility Matrix (BR-01, Section 5.5) and Role Actions Matrix (BR-02, 5.5) and deny any unauthorized access request and display an access denied message to the user.
+- **R08 \[NFR]:** The system must encrypt all booking records stored and transmitted that contain patient identity, patient contact, appointment type, assigned clinician, and no-show history according to the University IT cryptographic baseline (TBD-01, Appendix C).
+- **R09 \[FR]:** The system must ensure that patient identity, patient contact, appointment type, assigned clinician, and no-show history are not visible in any reminder about appointments or no-show warnings, showing only the neutral booking fields specified in \[F2-REQ].
 
 
 ### 4.4 System Feature 4: No-Show and Late-Cancellation Handling
 
 #### 4.4.1 Description and Priority
-<!-- Provide a brief feature summary and priority level/ratings. -->
-
+**Priority: Medium**
+No-show and late canceling manages how no-show or late cancellation occurs, keeps a track record of attendance for the patient (corrections within the BR-06 correction time frame), and sends a neutral warning message to the patient on no-show. Attendance status stays internal to ClinicBook and is not communicated to MediDesk.
 #### 4.4.2 Stimulus/Response Sequences
-<!-- List user actions and corresponding system responses for this feature. -->
+**Stimulus 1:** The time elapsed since an appointment's scheduled starting point is greater than the BR-03 value (Section 5.5), and the receptionist did not mark the patient's arrival.
 
+**Response:** The system will record a no-show into the attendance history of the patient and send a neutral missed appointment warning via the notification channel specified in \[F2-REQ] according to R09.
+
+**Stimulus 2:** A patient cancels or reschedules his/her appointment during the BR-04 time frame (Section 5.5).
+
+**Response:** The system will record a late cancellation into the attendance history of the patient and will not send a warning.
+
+**Stimulus 3:** The receptionist marks the arrival of an appointment which is already recorded as a no-show.
+
+**Response:** If it takes place within the BR-06 correction time frame (Section 5.5), the system will remove the no-show status from the appointment, mark it as arrived, and leave all previously sent warnings intact. If the action was performed after the BR-06 correction time frame, the system will refuse the change and show the user a notification on the screen saying that the correction time frame has expired.
 #### 4.4.3 Functional Requirements
-<!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **R10:** 
-- **R11:** 
-- **R12:** 
+- **R10 \[FR]:** The system must register an appointment as a no-show in the attendance history of the patient if the receptionist has not marked the arrival in the BR-03 time frame (Section 5.5), and as a late cancellation if a patient has canceled or rescheduled an appointment in the BR-04 time frame (Section 5.5) except cancellations and reschedulings performed by clinical and reception roles (BR-02, Section 5.5).
+- **R11 \[FR]:** If a receptionist (BR-02, Section 5.5) marks the arrival of an appointment registered as a no-show in the BR-06 correction time frame (Section 5.5), the system must remove the no-show from the attendance history of the patient and register this appointment as arrived without withdrawing any previously issued warnings, attempts made after the BR-06 correction time frame must be declined with an on-screen message saying that the correction time frame has expired.
+- **R12 \[FR]:** Upon recording a no-show, the system must issue a neutral missed-appointment warning to the patient using the notification channel specified in F2 in compliance with R09, and must not issue warnings for late cancellations.
 
 ### 4.5 System Feature 5: MediDesk Synchronization
 
