@@ -128,140 +128,129 @@
 ---
 
 ## 4. System Features
-<!-- Organize functional requirements by feature, use case, mode, user/object class, or hierarchy. -->
-
-### 4.1 System Feature 1: Appointment Booking, Rescheduling and Canceling
 
 #### 4.1.1 Description and Priority
-<!-- Provide a brief feature summary and priority level/ratings (High/Medium/Low; optional benefit, penalty, cost, risk ratings on a 1–9 scale). --> 
-Patients (enrolled students and university staff) use ClinicBook to find a free slot and book, reschedule or cancel their own appointments so they don't have to phone reception. That's the primary way the project delivers on BG1 and BG3.
+ **Priority: High (Benefit 9, Penalty 9, Cost 6, Risk 5)**
 
-Priority: High (Benefit 9, Penalty 9, Cost 6, Risk 5)
+Patients (students and staff members of the university) use ClinicBook for finding a vacant slot and scheduling, changing or cancelling the appointment without calling reception. Reception can do this on behalf of the patient (BR-02). This is how the project provides BG1 and BG3.
 
-There are three types of appointment: a general doctor's consultation (15 mins), a nurse's appointment (15 mins) and a counselling session with the psychologist (50 mins). The UHC is open Monday to Friday from 08:00 to 16:00. The final 15 minute slot begins at 15:45 and the final counselling slot at 15:10. You can book a slot from 1 hour before it starts up to 14 days in advance, or up to 28 days in advance for a counselling appointment. You can have a maximum of 2 future appointments and only one of those can be a counselling appointment. Appointments can be rescheduled or cancelled online up to the time of the appointment. F4 defines what is considered a late cancellation and what happens as a result.
+ Appointment types, lengths, working hours, booking time period and patient limits are defined in BR-07 (Section 5.5). Logging in requires the University account (R03). ClinicBook is provided in German and English; the language chosen by the patient is used everywhere, including F2 reminders. The expected usage rates and peak times are presented in Section 5.1.
 
-ClinicBook is in German and English. The patient selects their language in their profile and that language is used throughout the system, including the F2 reminders. For planning purposes we have a target of 15,000 students and 2,500 staff. The demand is highest on Monday mornings, in the first four weeks of each semester and during flu season (Nov-Feb). Section 5 sets the measurable targets for that peak demand.
-
-Availability in line with MediDesk is covered by F5, what the receptionist and clinicians can see via F3 and the impact of a late cancellation via F4.
-
+Keeping availability current is F5, who sees what is F3, and the consequences of the late cancellation are F4 (BR-04).
+ 
 #### 4.1.2 Stimulus/Response Sequences
-<!-- List user actions and corresponding system responses for this feature. --> 
-- The patient opens ClinicBook and is sent to the University login (R03).
-- The patient selects 'Book appointment' and then selects an appointment type. The system then displays the available slots of that type within the booking window.
-- The patient selects a slot and confirms. The system then books the appointment and displays a confirmation with the date, time, type and booking number.
-- The patient goes to 'My Appointments' and selects 'Reschedule'. The system then displays free slots of the same type. When the patient selects one of those, the system will move the booking and free up the original slot.
-- The patient selects 'Cancel' from either 'My Appointments' or from the link in the reminder (R05). The system then prompts for confirmation and upon this the appointment is cancelled and the slot is released.
+
+ **Stimulus 1:** A user logs into ClinicBook.
+ **Response:** The system will redirect the user to the University login (R03).
+
+ **Stimulus 2:** A user, authorised by BR-02, clicks on 'Book appointment' and a specific type of appointment.
+ **Response:** The system will show the availability of that type of appointment within the BR-07 booking window. Patients can only view other users' slots as free and booked (BR-01 exception).
+
+ **Stimulus 3:** The user picks a slot and confirms.
+ **Response:** If the appointment complies with BR-07, then the system will book the appointment and show the confirmation details including the date, time, type and booking number. If not, the system will reject the booking and explain what BR-07 rule did not comply.
+
+ **Stimulus 4:** The user selects 'Reschedule' for an already existing appointment and chooses another available slot of the same type.
+ **Response:** The system will reschedule the appointment, releases the previously booked slot and shows the updated confirmation (R02).
+
+ **Stimulus 5:** The user clicks on 'Cancel' from the 'My Appointments' page or from the reminder link (R05) and confirms.
+ **Response:** The system will cancel the appointment and release the slot. Late cancellation is determined by F4 (R10).
+
 #### 4.1.3 Functional Requirements
-<!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **R01:** The system shall allow a logged in patient to view free slots and book one appointment of the type general consultation, nurse appointment or counselling session. The slot must be at least 1 hour and no more than 14 days (28 days for counselling) after the time of booking and must fall within opening hours. The booking is only permitted if the patient would not thereby have more than 2 future appointments or more than 1 future counselling session.
-Classification: FR
-Case trace: In Scope "Booking ... appointments" and "Viewing available appointment slots"; BG1, BG3
-Prototype trace: P-Book, P-Slots, P-Confirm
-Test: booking a counselling session 27 days in advance works. Booking a general consultation 15 days in advance is refused, as is booking in for a slot that starts in 30 minutes. A third future appointment is rejected and so is a second future counselling session.
-- **R02:** The system shall allow a logged in patient to reschedule their own appointment to another free slot of the same type or to cancel it at any time prior to the start time of the appointment. The slot which has been freed up shall be available for booking immediately.
-Classification: FR
-Case trace: In Scope "changing, and canceling appointments"; BG1, BG3
-Prototype trace: P-MyAppointments, P-Reschedule, P-CancelConfirm
-Test: cancelling 1 minute before the start time works and the slot appears as free immediately. Cancelling after the start time is rejected. Rescheduling a nurse appointment only gives you nurse slots.
++ **R01 \[FR]:** The system must provide the functionality for the user authorized under BR-02 to see available slots and make an appointment for the patient provided that the slot lies within the BR-07 opening hours and booking window and the booking stays within the BR-07 per-patient limits.
++ **R02 \[FR]:** The system must provide the functionality for the user authorized under BR-02 to reschedule an appointment to another available slot of the same type within the BR-07 booking window, or to cancel it, until its start time. The released slot must be available for booking immediately. Whether the operation is a late cancellation or not is determined by F4 (R10).
++ **R03 \[C]:** All users of ClinicBook must go through the authentication procedure using University single sign-on. ClinicBook must not maintain any passwords of its own, and a person without an active University account must be refused access (reception and clinician accounts: TBD-03).
 
-- **R03:** Patients shall log into ClinicBook via their existing University account (single sign-on). ClinicBook shall not create or store patient passwords of its own and a person without an active University account shall not be able to log in.
-Classification: C
-Case trace: Known Constraint "Patients must log in using their existing university account"
-Prototype trace: P-Login
-Test: Opening ClinicBook redirects to the university SSO page. A deactivated test account is rejected. The database has no password field for patients.
 ### 4.2 System Feature 2: Appointment Reminders
 
 #### 4.2.1 Description and Priority
-<!-- Provide a brief feature summary and priority level/ratings. -->
-ClinicBook reminds patients of their upcoming appointments and enables them to confirm that they will be attending, thus minimising the number of booked slots that go unattended. That's the primary way in which the project achieves BG2.
+**Priority: High (Benefit 8, Penalty 7, Cost 3, Risk 3)**
 
-Priority: High (Benefit 8, Penalty 7, Cost 3, Risk 3)
+ClinicBook sends an e-mail reminder to the patient before every clinic appointment and allows patients to confirm their attendance to avoid empty appointments. This is how the project implements BG2.
 
-Reminders are sent via email to the patient's university address. Every patient already has one and unlike SMS there's no cost per message (which is important with a fixed budget).
+The reminders will be sent to the e-mail address of the patient at the university (R04). E-mails were selected due to the fact that all the patients have them, and it costs nothing to send them under the fixed budget. The reminders will include only these neutral fields: date, time, UHC location and booking number. It will not include name, type of appointment, or clinician (R09). The language used is defined by the patient setting under F1.
 
-The first reminder is dispatched 48 hours prior to the appointment and the second 3 hours prior. If the time for a reminder has already passed when the appointment is booked then that reminder is simply not sent. The first reminder contains a 'Confirm attendance' link and a 'Cancel' link. Confirming is optional. The reminders are in the language the patient selected under F1.
-
-Cancelling (even if the patient has started from a reminder) is F1 (R02). The rule that reminders must not contain any health information is F3 and what happens when the patient doesn't turn up is F4.
-
+Cancelling, even from the reminder, is F1 (R02). Confidentiality of the reminder is F3 (R09). Missed appointments are F4.
+ 
 #### 4.2.2 Stimulus/Response Sequences
-<!-- List user actions and corresponding system responses for this feature. -->
-- An appointment is 48 hours away. The system sends the first reminder email with the date, time, appointment type, location, and the Confirm and Cancel links.
-- The patient clicks "Confirm attendance". The system marks the appointment as confirmed and shows a confirmation page.
-- The patient clicks "Cancel". The system asks them to log in (R03) and then opens the cancellation step from R02.
-- The appointment is 3 hours away. The system sends the second reminder email, without links.
-- The appointment is rescheduled or cancelled. The system withdraws any reminders still pending for the old time,and after a reschedule it schedules new ones for the new time.
+
+**Stimulus 1:** There is an appointment in 48 hours.
+ **Response:** The system will send the first reminder containing the neutral fields (4.2.1) and the links 'Confirm attendance' and 'Cancel' (R04, R05).
+
+ **Stimulus 2:** The patient opens the link 'Confirm attendance' before the appointment starts.
+ **Response:** The system will confirm the appointment without logging in and show the confirmation page containing only the neutral fields (R05).
+
+ **Stimulus 3:** The patient opens the 'Cancel' link.
+ **Response:** The system will require logging in (R03) and open the cancellation procedure of R02.
+
+ **Stimulus 4:** There is an appointment in 3 hours.
+ **Response:** The system will send the second reminder containing only the neutral fields (R04).
+
+ **Stimulus 5:** There is a cancellation or rescheduling of the appointment (R02).
+ **Response:** The system will withdraw the pending reminders and, if there is a rescheduling, create new reminders at the new time (R04).
 
 #### 4.2.3 Functional Requirements
-<!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **R04:** The system shall send a reminder email to the patient's university email address 48 hours and 3 hours prior to each booked appointment in the patient's preferred language. Any reminder whose send time has already passed at the time of the appointment being booked will be omitted. If an appointment is cancelled or rescheduled the system shall remove or reschedule the relevant pending reminder.
-Classification: FR
-Case trace: In Scope "Sending appointment reminders"; BG2
-Prototype trace: P-ReminderEmail
-Test: An appointment booked 5 days in advance gets two emails, one at 48 hours and one at 3 hours. An appointment booked 24 hours in advance only gets the 3-hour email. Rescheduling will result in both of the reminder emails being removed. A patient who has selected English will receive the email in English.
-
-- **R05:** The 48 hour reminder shall contain a single use 'Confirm attendance' link and a 'Cancel' link. Use of the 'Confirm attendance' link prior to the start of the appointment will result in the appointment being confirmed without the patient needing to log in. The 'Cancel' link shall lead to the cancellation function in R02.
-Classification: FR
-Case trace: In Scope "Sending appointment reminders"; BG2
-Prototype trace: P-ReminderEmail, P-Confirmed
-Test: Clicking Confirm will confirm the appointment. Clicking the same link again does nothing. Clicking it after the start time will be refused. Clicking Cancel whilst logged out will first display the login page, then the R02 cancel screen.
-
-- **R06:**  At least 99% of the reminder emails in a calendar month must be delivered to the University mail server within 10 minutes of their scheduled send time.
-Classification: NFR
-Case trace: BG2 (a reminder that arrives late cannot prevent a missed appointment)
-Prototype trace: None (back-end behaviour, checked in the send log)
-Test: Compare the scheduled and actual send times in the mail log over a one month period or in a load test of 1,000 reminders. The requirement will fail if less than 99% of the messages go out within 10 minutes.
-
++ **R04 \[FR]:** The system must send a reminder to the patient's university email 48 hours and 3 hours prior to each scheduled appointment, using the language selected in F1. A reminder with send time in past relative to booking must not be sent. In case of appointment being cancelled or rescheduled (R02), pending reminders must be withdrawn and, after a rescheduling, recreated for the new time.
++ **R05 \[FR]:** The 48-hour reminder must have one-time 'Confirm attendance' link and a 'Cancel' link. Clicking on Confirm link prior to the appointment time must confirm the attendance without login and show a page with only the neutral fields (4.2.1). Clicking on 'Cancel' link must bring up the cancellation functionality of R02.
++ **R06 \[NFR]:** At least 99% of reminder emails sent in a month to University mail server must be delivered within 10 minutes of the scheduled time.
 
 ### 4.3 System Feature 3: Role-Based Data Visibility
 
 #### 4.3.1 Description and Priority
-**Priority: High**
-Role-based data visibility that regulates the appointment and patient information which the particular user group (patient, receptionist, general physician, nurse, and psychologist) can access or change within the application, encrypts all the stored and communicated booking information, and removes any identifiable or health care information from outgoing reminders (F2) or no-show warnings (F4).
+ **Priority: High (Benefit 8, Penalty 9, Cost 5, Risk 6)**
+ 
+Access rights define what each role (patient, receptionist, general physician, nurse, psychologist) can access and perform to ensure that only information related to the appointment is accessible and nothing personal is revealed regarding the patient. This is how the project ensures the delivery of BG4.
 
+The visibility and actions allowed are defined in BR-01 and BR-02 (Section 5.5). Booking record is encrypted while storing and transmitting (R08), reminders and warning messages sent are devoid of any identifying or sensitive information (R09). Retention of attendance records is BR-05.
+
+The visibility of no-show history is defined here. Definition and logging of no-shows is F4.
+ 
 #### 4.3.2 Stimulus/Response Sequences
-**Stimulus 1:** The authenticated user requests to view the booking details for which he/she is authorized to view per BR-01 (Section 5.5).
 
-**Response:** The system fetches the encrypted booking and displays data only from those data fields which are accessible to the user’s role.
+**Stimulus 1:** The authenticated user requests to view the booking details for which he/she is authorized to view per BR-01 (Section 5.5).
+**Response:** The system will display only the data fields that BR-01 allows for the user's role (R07, R08).
 
 **Stimulus 2:** The authenticated user tries to view the data field or perform any action (booking, rescheduling, cancellation, or arrival marking), which is not allowed for the user’s role according to BR-01 or BR-02 (Section 5.5).
-
-**Response:** The system prevents the operation and displays an access denied message to the user.
+**Response:** The system will refuse the operation and display an access denied message (R07).
 
 **Stimulus 3:** Triggering of feature F2 results in the generation of an outbound appointment reminder for an existing booking.
-
-**Response:** The system removes the identity information of the patient, patient contacts, appointment type, assigned clinician, and no-show history from the message and sends only neutral booking fields specified by F2 *(to be replaced by actual fields when F2 is done)*.
+**Response:** The system will include only the neutral fields defined in 4.2.1 and no identity, contact, appointment type, clinician or no-show history (R09).
 
 #### 4.3.3 Functional Requirements
 
-- **R07 \[FR]:** The system must restrict access to the views and actions associated with a given role in the Data Visibility Matrix (BR-01, Section 5.5) and Role Actions Matrix (BR-02, 5.5) and deny any unauthorized access request and display an access denied message to the user.
-- **R08 \[NFR]:** The system must encrypt all booking records stored and transmitted that contain patient identity, patient contact, appointment type, assigned clinician, and no-show history according to the University IT cryptographic baseline (TBD-01, Appendix C).
-- **R09 \[FR]:** The system must ensure that patient identity, patient contact, appointment type, assigned clinician, and no-show history are not visible in any reminder about appointments or no-show warnings, showing only the neutral booking fields specified in \[F2-REQ].
-
++ **R07 \[FR]:** The system must only display data which is permitted by BR-01 based on user's role, allow users only those actions that are permitted by BR-02 and reject any other request with access denied message.
++ **R08 \[NFR]:** Every booking record having patient identity, patient contact information, appointment type, assigned clinician or no-show history must be encrypted in storage and in transit according to the University IT cryptographic baseline (TBD-01).
++ **R09 \[FR]:** The system must send reminders (R04), confirmation pages (R05) and no-show warnings (R12) consisting of only neutral data fields mentioned in 4.2.1. They must not contain patient identity, patient contact information, appointment type, clinician or no-show history.
 
 ### 4.4 System Feature 4: No-Show and Late-Cancellation Handling
 
 #### 4.4.1 Description and Priority
-**Priority: Medium**
-No-show and late canceling manages how no-show or late cancellation occurs, keeps a track record of attendance for the patient (corrections within the BR-06 correction time frame), and sends a neutral warning message to the patient on no-show. Attendance status stays internal to ClinicBook and is not communicated to MediDesk.
-#### 4.4.2 Stimulus/Response Sequences
-**Stimulus 1:** The time elapsed since an appointment's scheduled starting point is greater than the BR-03 value (Section 5.5), and the receptionist did not mark the patient's arrival.
+**Priority: Medium (Benefit 7, Penalty 5, Cost 3, Risk 3)**
 
-**Response:** The system will record a no-show into the attendance history of the patient and send a neutral missed appointment warning via the notification channel specified in \[F2-REQ] according to R09.
+ClinicBook detects no-shows and late cancellations, enters them into the attendance history of the patient, and notifies the patient on a no-show. This is the way BG2's no-show handling requirement is implemented by the project.
+
+The time period of no-shows and late cancellations is BR-03 and BR-04, correction is BR-06, and retention is BR-05. Warnings are sent via email with the same rule of neutral content as reminders (R09, R12). Information about attendance status is confidential and does not leave ClinicBook for MediDesk.
+
+F1 is for cancelling, F2 is for reminders, and F3 is for who may access the history.
+ 
+#### 4.4.2 Stimulus/Response Sequences
+
+**Stimulus 1:** The time elapsed since an appointment's scheduled starting point is greater than the BR-03 value (Section 5.5), and the receptionist did not mark the patient's arrival.
+**Response:** The system will record a no-show in the patient's attendance history (R10) and email a neutral missed-appointment warning (R12, R09).
 
 **Stimulus 2:** A patient cancels or reschedules his/her appointment during the BR-04 time frame (Section 5.5).
-
-**Response:** The system will record a late cancellation into the attendance history of the patient and will not send a warning.
+**Response:** The system will record a late cancellation in the patient's attendance history and will not send a warning (R10, R12).
 
 **Stimulus 3:** The receptionist marks the arrival of an appointment which is already recorded as a no-show.
+**Response:** Within the BR-06 correction time frame, the system will remove the no-show, record the appointment as arrived and keep any warning already sent (R11). After it, the system will refuse the change and show that the correction time frame has expired (R11).
 
-**Response:** If it takes place within the BR-06 correction time frame (Section 5.5), the system will remove the no-show status from the appointment, mark it as arrived, and leave all previously sent warnings intact. If the action was performed after the BR-06 correction time frame, the system will refuse the change and show the user a notification on the screen saying that the correction time frame has expired.
 #### 4.4.3 Functional Requirements
 
-- **R10 \[FR]:** The system must register an appointment as a no-show in the attendance history of the patient if the receptionist has not marked the arrival in the BR-03 time frame (Section 5.5), and as a late cancellation if a patient has canceled or rescheduled an appointment in the BR-04 time frame (Section 5.5) except cancellations and reschedulings performed by clinical and reception roles (BR-02, Section 5.5).
-- **R11 \[FR]:** If a receptionist (BR-02, Section 5.5) marks the arrival of an appointment registered as a no-show in the BR-06 correction time frame (Section 5.5), the system must remove the no-show from the attendance history of the patient and register this appointment as arrived without withdrawing any previously issued warnings, attempts made after the BR-06 correction time frame must be declined with an on-screen message saying that the correction time frame has expired.
-- **R12 \[FR]:** Upon recording a no-show, the system must issue a neutral missed-appointment warning to the patient using the notification channel specified in F2 in compliance with R09, and must not issue warnings for late cancellations.
++ **R10 \[FR]:** The system must record an appointment in the patient's attendance history as a no-show if arrival is not marked within the BR-03 time frame, and as a late cancellation if the patient cancels or reschedules within the BR-04 time frame. Cancellations and reschedulings by reception or clinicians must not be recorded as late.
++ **R11 \[FR]:** If a receptionist marks an arrival for an appointment marked as a no-show within the BR-06 correction time frame, the system must remove the no-show, mark the appointment as arrived and retain the warning sent. Beyond this time frame, the system must deny changing it and display that the time frame has lapsed.
++ **R12 \[FR]:** Upon recording a no-show (R10), the system must email the patient a missed-appointment warning that complies with R09. It must not send a warning for a late cancellation.
+
 
 ### 4.5 System Feature 5: MediDesk Synchronization
 
