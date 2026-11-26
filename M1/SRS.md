@@ -308,7 +308,7 @@ F1 is for cancelling, F2 is for reminders, and F3 is for who may access the hist
 ## 5. Other Nonfunctional Requirements
 
 ### 5.1 Performance Requirements
-<!-- Specify quantitative performance targets, timing constraints, and rationale. -->
+Planning volume: 15,000 students and 2,500 university employees. Peaks: Monday mornings, the first four weeks of each semester, and flu season (Nov–Feb).
 
 ### 5.2 Safety Requirements
 <!-- Specify loss/harm safeguards, prohibited actions, safety regulations, and certifications. -->
@@ -320,7 +320,85 @@ F1 is for cancelling, F2 is for reminders, and F3 is for who may access the hist
 <!-- Specify measurable quality targets (e.g., availability, maintainability, usability) and trade-off priorities. -->
 
 ### 5.5 Business Rules
-<!-- List operational/domain rules governing roles, eligibility, or workflows. -->
+#### BR-01: Data Visibility Matrix _(Used by: F1, F2, F3, F4)_
+
+| **Data Item**                          | **Patient** | **Receptionist** | **General Physician** | **Nurse** | **Psychologist** |
+| -------------------------------------- | ----------- | ---------------- | --------------------- | --------- | ---------------- |
+| Appointment time and slot              | All*        | All              | Own                   | Own       | Own              |
+| Appointment type                       | Own         | All              | Own                   | Own       | Own              |
+| Assigned clinician                     | Own         | All              | Own                   | Own       | Own              |
+| Patient identity (name, university ID) | Own         | All              | Own                   | Own       | Own              |
+| Patient contact details                | Own         | All              | None                  | None      | None             |
+| No-show and late-cancellation history  | Own         | All              | None                  | None      | None             |
+| Counselling booking indicator          | Own         | All              | None                  | None      | Own              |
+
+#### BR-02: Role Actions Matrix _(Used by: F1, F3, F4)_
+
+|**Action**|**Patient**|**Receptionist**|**General Physician**|**Nurse**|**Psychologist**|
+|---|---|---|---|---|---|
+|Book|Own|All|None|None|None|
+|Reschedule|Own|All|Own|None|Own|
+|Cancel|Own|All|Own|None|Own|
+|Mark arrival|None|All|None|None|None|
+
+**Legend for BR-01 and BR-02**
+
+- **All:** Full visibility of, or permission to act on, the data item across all appointments.
+
+    _*Patient exception (`Appointment time and slot`):_ For slots belonging to other users, patients see only binary availability (**free** or **taken**), with no patient, clinician, or appointment-type details exposed.
+
+- **Own:** Access limited to appointments directly tied to the authenticated user's role:
+    
+    - **Patient:** Appointments booked by or for that patient.
+        
+    - **General Physician & Psychologist:** Appointments where that clinician is the assigned provider.
+        
+    - **Nurse:** Appointments assigned to the general physician(s) with whom that nurse is paired.
+
+- **None:** No visibility of the data item and no permission to perform the action.
+
+**Rationales**
+
+- Receptionists see counselling bookings because they handle phone and walk-in bookings and learn the appointment type regardless.
+- Receptionists can book on behalf of patients who phone or walk in.
+- Clinicians do not record visit outcomes because ClinicBook is strictly a booking system; clinical documentation stays in MediDesk.
+- Patients see only their own attendance history so they understand why a no-show warning was sent without exposing any other patient's data.
+- Physicians aswell as the psychologist can reschedule or cancel their own appointments (for example, when they are unavailable) but do not book, since booking stays with patients and reception.
+
+#### BR-03: No-Show Time Frame _(Used by: F4)_
+
+An appointment is classified as a no-show if a receptionist has not marked arrival within **20 minutes** after the scheduled slot start time.
+
+#### BR-04: Late-Cancellation Time Frame _(Used by: F1, F4)_
+
+A patient-initiated cancellation or rescheduling made **3 hours or less** before the scheduled slot start time is classified as a late cancellation. This applies uniformly across all appointment types.
+
+#### BR-05: Attendance History Retention _(Used by: F3, F4)_
+
+| **Record Type**                                    | **Retention Rule**                                                                                                                      |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Late cancellations, arrival data, and warning logs | Deleted after **90 days (3 months)** from the appointment date                                                                          |
+| No-show records                                    | Deleted after **12 months** from the appointment date (active fallback rule; permanent retention pending DPO approval under **TBD-02**) |
+
+#### BR-06: No-Show Correction Time Frame _(Used by: F4)_
+
+A receptionist may mark arrival for an appointment already recorded as a no-show until **23:59 on the calendar day of the appointment** (the correction time frame). Any attempt at or after **00:00 on the following calendar day** is after the correction time frame and is declined.
+
+#### BR-07: Booking Rules _(Used by: F1, F5)_
+
+|**Appointment Type**|**Duration**|**Last Slot Start**|**Booking Window**|
+|---|---|---|---|
+|General consultation|15 min|15:45|1 h to 14 days ahead|
+|Nurse appointment|15 min|15:45|1 h to 14 days ahead|
+|Counselling|50 min|15:10|1 h to 28 days ahead|
+
+- **Opening hours:** Mon–Fri, 08:00–16:00.
+- **Per-patient limit:** Maximum 2 future appointments at a time, of which at most 1 may be a counselling appointment.
+
+#### BR-08: Neutral Message Fields _(Used by: F2, F3, F4)_
+
+Outgoing reminders, confirmation pages and warnings contain only: date, time, UHC location and booking number.
+
 
 ---
 
@@ -340,4 +418,9 @@ F1 is for cancelling, F2 is for reminders, and F3 is for who may access the hist
 ---
 
 ## Appendix C: To Be Determined List
-<!-- Maintain a numbered list of open TBD items to track until resolved. -->
+| **ID**     | **Description**                                                                                                                                             | **Owner**                          | **Referenced By**               |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------- |
+| **TBD-01** | Confirm University IT's approved cryptographic baseline for encrypting booking records in transit and at rest.                                              | Mr. Felix Wagner (University IT)   | R08, Section 2.7, Section 5.3   |
+| **TBD-02** | Confirm whether identifiable no-show records may be retained permanently or must be deleted under the 12-month fallback rule.                               | Mr. Tobias Brandt (University DPO) | BR-05, Section 2.7, Section 5.3 |
+| **TBD-03** | Confirm that reception and clinician staff also have University accounts usable for single sign-on. The case states the login constraint only for patients. | Mr. Felix Wagner (University IT)   | R03, Section 2.7                |
+
