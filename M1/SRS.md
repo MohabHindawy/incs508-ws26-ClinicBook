@@ -252,56 +252,38 @@ F1 is for cancelling, F2 is for reminders, and F3 is for who may access the hist
 + **R12 \[FR]:** Upon recording a no-show (R10), the system must email the patient a missed-appointment warning that complies with R09. It must not send a warning for a late cancellation.
 
 
-### 4.5 System Feature 5: MediDesk Synchronization
+### 4.5 System Feature 5: MediDesk Synchronisation
 
 #### 4.5.1 Description and Priority
- - Clinic book exchanges appointment and availability information with medidesk, it will keep info , handle problems and will retry if synchronization fails , I give it a priority high because it prevents double bookings and ensures that the patient could see the availability of the appointment. 
 
+**Priority: High (Benefit 8, Penalty 8, Cost 7, Risk 7)**
+
+ClinicBook exchanges appointment and availability information with MediDesk, the practice management system of UHC in which clinicians manage their schedules, so that both the systems have the same schedule and there are no double bookings. That is how the project meets BG1 and BG3 requirements, since patients can only book available times.
+
+The direction of exchange, the propagation time, the data exchanged, conflict winner and the retry logic are specified in BR-09 (Section 5.5). Only booking information crosses the boundary and no patient medical records (Section 2.7). The interface is specified in Sections 3.3 and 3.4 and the exchange is secured with encryption (R08).
+
+F1 is how the availability is presented for booking, F3 is who sees the availability and F4 is the attendance status and it is kept within ClinicBook.
 
 #### 4.5.2 Stimulus/Response Sequences
-- Seq 1:successfull synchronization:
-   * an appointment or availability slot is changed
-   * clinicbook synchronizes the change with medidesk.
-   * Both systems show updated information
-     
-- Seq 2:Conflict
-   * clinicbook and medidesk have different availability information
-   * Clinicbook detects conflicts
-   * clinicbook uses medidesk's information
-   * clinicbook updates its own information
- 
-- Seq 3: Synchronisation failure
-  * clinic book tries to synchrnoize with medidesk
-  * the synchronization fails
-  * clinicbook retires 3 times
-  * clinicbook shows error to reception staff if it still fails
-  * when the connection is returned , the error is cleared and synchronization continues
 
-  
- 
+**Stimulus 1:** Availability in ClinicBook or in MediDesk is altered.
+ **Response:** The system will automatically alter the availability in the other system within the BR-09 propagation time (R13).
+
+**Stimulus 2:** Availability in ClinicBook and MediDesk is different for the same slot.
+ **Response:** The system will use the availability from MediDesk to alter its own availability (R14). In case there is already a booking in the slot, the system will maintain the booking and alert reception (R14).
+
+**Stimulus 3:** Synchronisation attempt has failed.
+ **Response:** The system will retry as per BR-09 and, if the retries are not successful, show an error to reception (R15).
+
+**Stimulus 4:** Connection to MediDesk has been restored.
+ **Response:** The system will remove the error and synchronise all changes (R15).
 
 #### 4.5.3 Functional Requirements
 
++ **R13 \[FR]:** The system must propagate any change made to an appointment or availability in either system to the other within the BR-09 propagation time, propagating only the BR-09 data items.
++ **R14 \[FR]:** In case the availability in ClinicBook and MediDesk differ for a particular slot, the system must take the availability from MediDesk and change its data accordingly. If there is a booking in ClinicBook for that particular slot, the system must maintain the booking and inform reception about it.
++ **R15 \[FR]:** In case of a failed synchronisation process, the system must retry as per BR-09, show an error message to reception after exhausting all retries, continue retrying until it succeeds, and then remove the error message and synchronise all pending changes in order.
 
-- **R13:** Appointment and availability synchronization
-  - Classification :FR
-  - clinicbook synchronizes appointments and available time slots within 60 seconds
-  - Case Trace: clinic book must work with medidesk and support appointment booking
-  - Prototype trace: shows appointment and availability updates between clinic book and medidesk
-    
-    
-- **R14:** conflict handling 
-  - Classifacation:FR
-  - if clinicboook and medidesk have different availability information , clinicbook uses medidesk's information and updates its own data
-  - case trace: medidesk is the system used by clinicians to manage their calendars.
-  - prototype trace:the prototype shall show a conflict and how clinicbook updates its availability to be like medidesk
- 
-     
-- **R15:** Synchronization failures 
-  - Classifacation:NFR
-  - if synchronization fails , clinic book shall retry at least 3 times with 1 min between each try , and shows an error message to reception until it succeeds.
-  - case trace: requires clinicbook to work with medidesk but does not specify how synchronization failures should be handled
-  - prototype trace:the prototype shall show a synchronization failure , retry attempt , and a successful synchronization after the connection is restored 
 
 ---
 
@@ -399,6 +381,16 @@ A receptionist may mark arrival for an appointment already recorded as a no-show
 
 Outgoing reminders, confirmation pages and warnings contain only: date, time, UHC location and booking number.
 
+#### BR-09: MediDesk Synchronisation Rules _(Used by: F5)_
+
+| **Rule**                | **Value**                                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Direction               | Two-way: appointments and availability in both systems                                                                                              |
+| Propagation time        | Within 60 seconds of the change                                                                                                                     |
+| Data items that cross   | Slot date, time and duration, appointment type, assigned clinician, booking status, booking number, patient identity (name, university ID) (TBD-05) |
+| Data that never crosses | Patient contact details, attendance status, no-show and late-cancellation history                                                                   |
+| Conflict winner         | MediDesk, for availability                                                                                                                          |
+| Retry                   | Every 1 minute; the error is shown to reception after 3 failed retries                                                                              |
 
 ---
 
@@ -418,9 +410,11 @@ Outgoing reminders, confirmation pages and warnings contain only: date, time, UH
 ---
 
 ## Appendix C: To Be Determined List
-| **ID**     | **Description**                                                                                                                                             | **Owner**                          | **Referenced By**               |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------- |
-| **TBD-01** | Confirm University IT's approved cryptographic baseline for encrypting booking records in transit and at rest.                                              | Mr. Felix Wagner (University IT)   | R08, Section 2.7, Section 5.3   |
-| **TBD-02** | Confirm whether identifiable no-show records may be retained permanently or must be deleted under the 12-month fallback rule.                               | Mr. Tobias Brandt (University DPO) | BR-05, Section 2.7, Section 5.3 |
-| **TBD-03** | Confirm that reception and clinician staff also have University accounts usable for single sign-on. The case states the login constraint only for patients. | Mr. Felix Wagner (University IT)   | R03, Section 2.7                |
-
+| **ID**     | **Description**                                                                                                                                             | **Owner**                          | **Referenced By**                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------- |
+| **TBD-01** | Confirm University IT's approved cryptographic baseline for encrypting booking records in transit and at rest.                                              | Mr. Felix Wagner (University IT)   | R08, Section 2.7, Section 5.3                |
+| **TBD-02** | Confirm whether identifiable no-show records may be retained permanently or must be deleted under the 12-month fallback rule.                               | Mr. Tobias Brandt (University DPO) | BR-05, Section 2.7, Section 5.3              |
+| **TBD-03** | Confirm that reception and clinician staff also have University accounts usable for single sign-on. The case states the login constraint only for patients. | Mr. Felix Wagner (University IT)   | R03, Section 2.7                             |
+| **TBD-04** | Confirm how MediDesk exposes its calendar (interface type, protocol, authentication) and whether it can push changes or must be polled.                     | Mr. Felix Wagner (University IT)   | BR-09, Section 2.7, Section 3.3, Section 3.4 |
+| **TBD-05** | Confirm that patient identity (name, university ID) may be sent to MediDesk so clinicians see who is booked.                                                | Mr. Tobias Brandt (University DPO) | BR-09, R13, Section 5.3                      |
+| **TBD-06** | Confirm what happens when MediDesk blocks a slot that already holds a ClinicBook booking (the rule in R14 is a proposal).                                   | Dr. Miriam Kessler (Head of UHC)   | R14, Section 2.7                             |
