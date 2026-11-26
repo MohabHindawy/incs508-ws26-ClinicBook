@@ -212,17 +212,53 @@ No-show and late canceling manages how no-show or late cancellation occurs, keep
 ### 4.5 System Feature 5: MediDesk Synchronization
 
 #### 4.5.1 Description and Priority
-<!-- Provide a brief feature summary and priority level/ratings. -->
+ - Clinic book exchanges appointment and availability information with medidesk, it will keep info , handle problems and will retry if synchronization fails , I give it a priority high because it prevents double bookings and ensures that the patient could see the availability of the appointment. 
+
 
 #### 4.5.2 Stimulus/Response Sequences
-<!-- List user actions and corresponding system responses for this feature. -->
+- Seq 1:successfull synchronization:
+   * an appointment or availability slot is changed
+   * clinicbook synchronizes the change with medidesk.
+   * Both systems show updated information
+     
+- Seq 2:Conflict
+   * clinicbook and medidesk have different availability information
+   * Clinicbook detects conflicts
+   * clinicbook uses medidesk's information
+   * clinicbook updates its own information
+ 
+- Seq 3: Synchronisation failure
+  * clinic book tries to synchrnoize with medidesk
+  * the synchronization fails
+  * clinicbook retires 3 times
+  * clinicbook shows error to reception staff if it still fails
+  * when the connection is returned , the error is cleared and synchronization continues
+
+  
+ 
 
 #### 4.5.3 Functional Requirements
-<!-- Itemize detailed, testable functional requirements using unique IDs and TBD where pending. -->
 
-- **R13:** 
-- **R14:** 
-- **R15:** 
+
+- **R13:** Appointment and availability synchronization
+  - Classification :FR
+  - clinicbook synchronizes appointments and available time slots within 60 seconds
+  - Case Trace: clinic book must work with medidesk and support appointment booking
+  - Prototype trace: shows appointment and availability updates between clinic book and medidesk
+    
+    
+- **R14:** conflict handling 
+  - Classifacation:FR
+  - if clinicboook and medidesk have different availability information , clinicbook uses medidesk's information and updates its own data
+  - case trace: medidesk is the system used by clinicians to manage their calendars.
+  - prototype trace:the prototype shall show a conflict and how clinicbook updates its availability to be like medidesk
+ 
+     
+- **R15:** Synchronization failures 
+  - Classifacation:NFR
+  - if synchronization fails , clinic book shall retry at least 3 times with 1 min between each try , and shows an error message to reception until it succeeds.
+  - case trace: requires clinicbook to work with medidesk but does not specify how synchronization failures should be handled
+  - prototype trace:the prototype shall show a synchronization failure , retry attempt , and a successful synchronization after the connection is restored 
 
 ---
 
