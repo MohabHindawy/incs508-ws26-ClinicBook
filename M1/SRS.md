@@ -11,7 +11,6 @@
   - [1.2 Document Conventions](#12-document-conventions)
   - [1.3 Intended Audience and Reading Suggestions](#13-intended-audience-and-reading-suggestions)
   - [1.4 Product Scope](#14-product-scope)
-  - [1.5 References](#15-references)
 - [2. Overall Description](#2-overall-description)
   - [2.1 Product Perspective](#21-product-perspective)
   - [2.2 Product Functions](#22-product-functions)
@@ -114,9 +113,6 @@ ClinicBook gives a solution to this problem by letting students and employees bo
 In scope: online booking, rescheduling and appointments cancellation, vshowing free slots, sending notifications and reminders for the appointment, reception and clinicians can view the schedule, handles the "not showing up for an appointment" problem and keep in sync with MediDesk.
  
 Out of scope: medical records, prescriptions, billing and video consultations are listed as out of scope since version 1.0 is just a booking system that still depends on MediDesk for getting these data.
-
-### 1.5 References
-<!-- List referenced documents, standards, specs, or URLs with full identifying details. -->
 
 ---
 
