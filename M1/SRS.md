@@ -11,7 +11,6 @@
   - [1.2 Document Conventions](#12-document-conventions)
   - [1.3 Intended Audience and Reading Suggestions](#13-intended-audience-and-reading-suggestions)
   - [1.4 Product Scope](#14-product-scope)
-  - [1.5 References](#15-references)
 - [2. Overall Description](#2-overall-description)
   - [2.1 Product Perspective](#21-product-perspective)
   - [2.2 Product Functions](#22-product-functions)
@@ -71,18 +70,49 @@
 
 ### 1.1 Purpose
 <!-- Document target product, version/release scope, and whether this covers a full system or subsystem. -->
+This Software Requirement Specification (SRS) shows the requirements needed for developing ClinicBook (1.0), an online appointment booking system for a University HEalth Center (UHC). It covers the full ClinicBook system.
 
 ### 1.2 Document Conventions
 <!-- Document formatting rules, highlighting conventions, and requirement priority inheritance rules. -->
+- The Requirements are numbered from R01 until R15, grouped under features (from F1 to F5) in 'section 4'. Business rules are numbered from BR-01 to BR-09 in 'section 5.5', open questions TBD-01 onwards are shown in 'Appendix C', and prototype screens are referred to by starting with P- in 'Section 6.1'.
+- Each requirement is classified either as Functional (FR), non-functional (NFR) or as constraint (C).
+- Each feature has a priority (high,medium or low) based on: ratings for Benefit, Penalty, Cost and Risk from 1 (lowest) to 9 (highest). The requirements inherit the priority of the feature they are listed under. 
+- Terms and abbreviations used are defined in 'Appendix A' 
 
 ### 1.3 Intended Audience and Reading Suggestions
 <!-- Identify target reader roles, document organization, and recommended reading order by role. -->
+This SRS is made for the project Stakeholders:
+- **Dr. Miriam Kessler**: Head of the UHC and project client
+- **Clinicians**: Dr. Samir Haddad (general physician) and Ms. Eva Lindgren (psychologist)
+- **Ms. Jana Novak**: lead receptionist
+- **Mr. Tobias Brandt**: university data protection officer (DPO)
+- **Ms. Aylin Demir**: student union representative
+- **Mr. Felix Wagner**: University IT
+- **Developers and testers** (who will build and verify the system)
+
+Document Organization: 
+- Section 2 gives an overview of the project, its users and the constraints.
+- Section 3 contains the external interface requirements.
+- Section 4 lists the 5 system features and their requirements.
+- Sections 5 contains the non-functional requirements aswell as the business rules (in 5.5) section 4 refers to.
+- Section 6 has the requirement tracability matrix (in 6.1).
+- Appendices: A is a glossary, B analysis models, and C lists the To Be Determined (TBD) questions.
+
+Stakeholders should read sections 1,2 first and then features in section 4 and their business rules in section 5.5, at last they can also read Appendix C for the questions that havent been answered yet. Developers and Testers should read the full document, tests for each requirement in 6.1.
 
 ### 1.4 Product Scope
 <!-- Summarize product overview, benefits, objectives, goals, and alignment with business goals. -->
+Currently appointments can only be done during a short window period by phone in the morning or to pass by yourself. In that period alot of people call, more than what the line could handle, the reception team spends most of their day  booking calls, and some people who book appointments dont even show up which are just lost slots. ClinicBook is an online booking system that students and university employees can use themselves.
+ 
+ClinicBook gives a solution to this problem by letting students and employees book the appointments online. This helps us achieve these 4 business goals (BG):
+- BG1: Receptionists spend less time on the phone booking calls.
+- BG2: Less booked appointments will be missed since you can cancel your appointment online.
+- BG3: Patients can find and book a suitable appointment without calling.
+- BG4: Patients private medical information is protected as well as it is today or even better.
 
-### 1.5 References
-<!-- List referenced documents, standards, specs, or URLs with full identifying details. -->
+In scope: online booking, rescheduling and appointments cancellation, vshowing free slots, sending notifications and reminders for the appointment, reception and clinicians can view the schedule, handles the "not showing up for an appointment" problem and keep in sync with MediDesk.
+ 
+Out of scope: medical records, prescriptions, billing and video consultations are listed as out of scope since version 1.0 is just a booking system that still depends on MediDesk for getting these data.
 
 ---
 
@@ -90,24 +120,64 @@
 
 ### 2.1 Product Perspective
 <!-- Describe product origin/context, relationship to existing systems or larger systems, and key interfaces. -->
+Clinicbook is a new web-based booking system for the University Health Center (UHC), it provides basis medical care to enrolled students and employees of a university in Berlin.Adding the option to reserve appointments online.
+
+It doesn't replace MediDesk. The doctors still use MediDesk to keep the medical records and manage their calendars and schedule. The 2 systems exchange the booking data withing 60 seconds (BR-09), if a disagreement happen between the 2 databases they take the version in MediDesk (R14).
+
+Clinicbooks relies on 2 university systems: single sign on for login (R03); Students and employees must login with their university account, and the university mail server to send reminders (R04) and warnings if someone skipped appointments (R12).
+ 
 
 ### 2.2 Product Functions
 <!-- Provide a high-level summary of major product functions and how functional groups relate. -->
+ClinicBook provides five features, mentioned in Section 4:
+- **F1 – Appointment Booking, Rescheduling and Canceling:** patients view available slots, they can aswell book, reschedule or cancel their appointments.
+- **F2 – Appointment Reminders:** reminders gets sent to the patients before their appointments to either confirm or cancel the appointment.
+- **F3 – Role-Based Data Visibility:** each role can only see and acces the data it is allowed to.
+- **F4 – No-Show and Late-Cancellation Handling:** missed appointments and late cancellations are recorded in the patients appointments history and handled by sending the patient a warning if he didnt show-up.
+- **F5 – MediDesk Synchronisation:** the appointments timings and availability are kept in sync between the ClinicBook and MediDesk.
+
+F1 is the core function. F2 sends emails or reminders to people before an appointment. F4 records an absence and warns the patient, F3 controls and restricts what each role can see and do in the other features, and F5 syncs the slots shown in F1 with MediDesk.
 
 ### 2.3 User Classes and Characteristics
 <!-- Identify anticipated user groups, their traits/privileges/expertise, and relative importance. -->
+| **User class** | **Who** | **Frequency of use** | **Technical expertise** | **Privileges (BR-01, BR-02)** |
+| :--- | :--- | :--- | :--- | :--- |
+| Patient | About 15,000 students and 2,500 university employees (5.1) | Occasionally, a few times per semester; peaks on Monday mornings, in the first four weeks of the semester and in flu season (5.1) | Varies; general web users, many on smartphones | Book, reschedule and cancel own appointments; see own data only; see other slots only as free or taken |
+| Receptionist | The reception team, led by Ms. Jana Novak | Daily, all day | Trained staff, familiar with UHC booking procedures | Book, reschedule and cancel for any patient; mark arrivals; see all appointments and attendance history |
+| General physician | Including Dr. Samir Haddad | Daily | Familiar with MediDesk | See own appointments; reschedule or cancel own appointments; cannot book; no contact details or attendance history |
+| Nurse | The UHC nurse | Daily | Familiar with MediDesk | See the appointments of the paired physician(s); no actions |
+| Psychologist | Ms. Eva Lindgren (short-term student counselling) | Daily | Familiar with MediDesk | See own appointments, including counselling bookings; reschedule or cancel own appointments; cannot book |
+ 
+Patients and receptionists are the most important user classes, since BG1 and BG3 depend on patients booking by themselves instead of calling reception so the receptionists can focus on more important stuff.
 
 ### 2.4 Operating Environment
 <!-- Specify target hardware, operating system versions, and coexisting software components. -->
+Clinic book is an online system (website) that can be accessed through a web-browser from any device, patients login with their university account. It works in sync with MediDesk. 
 
 ### 2.5 Design and Implementation Constraints
 <!-- Record policies, hardware limits, tech/database choices, protocols, security, and coding standards. -->
+- Everyone must log in using their existing university account using the single sign-on (R03).
+- The system will process health-related data about identifiable people.
+- The budget is limited and cant be increased so developers should reuse university services in their favor like sending the reminders from the university email instead of sms or any other way thats needs separate investments.
 
 ### 2.6 User Documentation
 <!-- List accompanying user-facing documentation deliverables and expected formats or standards. -->
+- A short online help page for patients available in German and English.
+- A privacy notice for patients explaining what data ClinicBook stores, who can see it and how long it is kept.
+- A user guide for reception and clinicians.
 
 ### 2.7 Assumptions and Dependencies
 <!-- Capture assumed conditions and external project/component dependencies. -->
+Assumptions UHC still has to confirm:
+- booking rules and opening hours (BR-07)
+- no show and late cancellation rules (BR-03,BR-04,BR-06)
+- access rights are also assumed (BR-01,BR-02)
+- its not mentioned how the MediDesk data is kept synced with ClinicBook
+- we also assumed that every patient has an active working university account
+- Receptionists must mark when patients arrives to avoid false warnings
+- The doctors or Clinicians keep their MediDesk calender updated.
+ 
+Dependencies: ClinicBook depends on MediDesk for the clinicians' calendars and on University IT for the university login and reminders sent via mails.
 
 ---
 
