@@ -362,9 +362,16 @@ Planning volume: 15,000 students and 2,500 university employees. Peaks: Monday m
 
 ### 5.2 Safety Requirements
 <!-- Specify loss/harm safeguards, prohibited actions, safety regulations, and certifications. -->
+* The system should not allow data loss when the system fails or communication is interrupted with MediDesk.
+* If a scheduling operation fails, the system must preserve the original appointment.
+* The system must be compliant with the university safety policy.
 
 ### 5.3 Security Requirements
 <!-- Specify access/authentication rules, data protection/privacy controls, regulations, and certifications. -->
+* Access permissions should be enforced on the server side to prevent unauthorised access to patient data.
+* Sensitive data must be encrypted according to University IT standards (TBD-01).
+* The system must be compliant with the data protection regulations, including GDPR and University privacy policies.
+* Security and data protection requirements must be reviewed before deployment.
 
 ### 5.4 Software Quality Attributes
 <!-- Specify measurable quality targets (e.g., availability, maintainability, usability) and trade-off priorities. -->
