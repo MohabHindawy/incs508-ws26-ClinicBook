@@ -1,86 +1,92 @@
 # Software Requirements Specification for ClinicBook
 
+Version 1.0
+
+Prepared by *Mohab Khaled, Ahmed Alaa, Mohammed Fady, Yassin Ahmed, Moaz Abozaid, Sam Shady, Yusuf Eser*
+ 
+Koret elbo3bo3
+
+30/11/2026
+
 ---
 
 ## Table of Contents
 
 - [Table of Contents](#table-of-contents)
-- [Revision History](#revision-history)
 - [1. Introduction](#1-introduction)
-  - [1.1 Purpose](#11-purpose)
-  - [1.2 Document Conventions](#12-document-conventions)
-  - [1.3 Intended Audience and Reading Suggestions](#13-intended-audience-and-reading-suggestions)
-  - [1.4 Product Scope](#14-product-scope)
+    - [1.1 Purpose](#11-purpose)
+    - [1.2 Document Conventions](#12-document-conventions)
+    - [1.3 Intended Audience and Reading Suggestions](#13-intended-audience-and-reading-suggestions)
+    - [1.4 Product Scope](#14-product-scope)
 - [2. Overall Description](#2-overall-description)
-  - [2.1 Product Perspective](#21-product-perspective)
-  - [2.2 Product Functions](#22-product-functions)
-  - [2.3 User Classes and Characteristics](#23-user-classes-and-characteristics)
-  - [2.4 Operating Environment](#24-operating-environment)
-  - [2.5 Design and Implementation Constraints](#25-design-and-implementation-constraints)
-  - [2.6 User Documentation](#26-user-documentation)
-  - [2.7 Assumptions and Dependencies](#27-assumptions-and-dependencies)
+    - [2.1 Product Perspective](#21-product-perspective)
+    - [2.2 Product Functions](#22-product-functions)
+    - [2.3 User Classes and Characteristics](#23-user-classes-and-characteristics)
+    - [2.4 Operating Environment](#24-operating-environment)
+    - [2.5 Design and Implementation Constraints](#25-design-and-implementation-constraints)
+    - [2.6 User Documentation](#26-user-documentation)
+    - [2.7 Assumptions and Dependencies](#27-assumptions-and-dependencies)
 - [3. External Interface Requirements](#3-external-interface-requirements)
-  - [3.1 User Interfaces](#31-user-interfaces)
-  - [3.2 Hardware Interfaces](#32-hardware-interfaces)
-  - [3.3 Software Interfaces](#33-software-interfaces)
-  - [3.4 Communications Interfaces](#34-communications-interfaces)
+    - [3.1 User Interfaces](#31-user-interfaces)
+    - [3.2 Hardware Interfaces](#32-hardware-interfaces)
+    - [3.3 Software Interfaces](#33-software-interfaces)
+    - [3.4 Communications Interfaces](#34-communications-interfaces)
 - [4. System Features](#4-system-features)
-  - [4.1 System Feature 1: Appointment Booking, Rescheduling and Canceling](#41-system-feature-1-appointment-booking-rescheduling-and-canceling)
-    - [4.1.1 Description and Priority](#411-description-and-priority)
-    - [4.1.2 Stimulus/Response Sequences](#412-stimulusresponse-sequences)
-    - [4.1.3 Functional Requirements](#413-functional-requirements)
-  - [4.2 System Feature 2: Appointment Reminders](#42-system-feature-2-appointment-reminders)
-    - [4.2.1 Description and Priority](#421-description-and-priority)
-    - [4.2.2 Stimulus/Response Sequences](#422-stimulusresponse-sequences)
-    - [4.2.3 Functional Requirements](#423-functional-requirements)
-  - [4.3 System Feature 3: Role-Based Data Visibility](#43-system-feature-3-role-based-data-visibility)
-    - [4.3.1 Description and Priority](#431-description-and-priority)
-    - [4.3.2 Stimulus/Response Sequences](#432-stimulusresponse-sequences)
-    - [4.3.3 Functional Requirements](#433-functional-requirements)
-  - [4.4 System Feature 4: No-Show and Late-Cancellation Handling](#44-system-feature-4-no-show-and-late-cancellation-handling)
-    - [4.4.1 Description and Priority](#441-description-and-priority)
-    - [4.4.2 Stimulus/Response Sequences](#442-stimulusresponse-sequences)
-    - [4.4.3 Functional Requirements](#443-functional-requirements)
-  - [4.5 System Feature 5: MediDesk Synchronisation](#45-system-feature-5-medidesk-synchronisation)
-    - [4.5.1 Description and Priority](#451-description-and-priority)
-    - [4.5.2 Stimulus/Response Sequences](#452-stimulusresponse-sequences)
-    - [4.5.3 Functional Requirements](#453-functional-requirements)
+    - [4.1 System Feature 1: Appointment Booking, Rescheduling and Canceling](#41-system-feature-1-appointment-booking-rescheduling-and-canceling)
+        - [4.1.1 Description and Priority](#411-description-and-priority)
+        - [4.1.2 Stimulus/Response Sequences](#412-stimulusresponse-sequences)
+        - [4.1.3 Functional Requirements](#413-functional-requirements)
+    - [4.2 System Feature 2: Appointment Reminders](#42-system-feature-2-appointment-reminders)
+        - [4.2.1 Description and Priority](#421-description-and-priority)
+        - [4.2.2 Stimulus/Response Sequences](#422-stimulusresponse-sequences)
+        - [4.2.3 Functional Requirements](#423-functional-requirements)
+    - [4.3 System Feature 3: Role-Based Data Visibility](#43-system-feature-3-role-based-data-visibility)
+        - [4.3.1 Description and Priority](#431-description-and-priority)
+        - [4.3.2 Stimulus/Response Sequences](#432-stimulusresponse-sequences)
+        - [4.3.3 Functional Requirements](#433-functional-requirements)
+    - [4.4 System Feature 4: No-Show and Late-Cancellation Handling](#44-system-feature-4-no-show-and-late-cancellation-handling)
+        - [4.4.1 Description and Priority](#441-description-and-priority)
+        - [4.4.2 Stimulus/Response Sequences](#442-stimulusresponse-sequences)
+        - [4.4.3 Functional Requirements](#443-functional-requirements)
+    - [4.5 System Feature 5: MediDesk Synchronisation](#45-system-feature-5-medidesk-synchronisation)
+        - [4.5.1 Description and Priority](#451-description-and-priority)
+        - [4.5.2 Stimulus/Response Sequences](#452-stimulusresponse-sequences)
+        - [4.5.3 Functional Requirements](#453-functional-requirements)
 - [5. Other Nonfunctional Requirements](#5-other-nonfunctional-requirements)
-  - [5.1 Performance Requirements](#51-performance-requirements)
-  - [5.2 Safety Requirements](#52-safety-requirements)
-  - [5.3 Security Requirements](#53-security-requirements)
-  - [5.4 Software Quality Attributes](#54-software-quality-attributes)
-  - [5.5 Business Rules](#55-business-rules)
+    - [5.1 Performance Requirements](#51-performance-requirements)
+    - [5.2 Safety Requirements](#52-safety-requirements)
+    - [5.3 Security Requirements](#53-security-requirements)
+    - [5.4 Software Quality Attributes](#54-software-quality-attributes)
+    - [5.5 Business Rules](#55-business-rules)
+        - [BR-01: Data Visibility Matrix](#br-01-data-visibility-matrix)
+        - [BR-02: Role Actions Matrix](#br-02-role-actions-matrix)
+        - [BR-03: No-Show Time Frame](#br-03-no-show-time-frame)
+        - [BR-04: Late-Cancellation Time Frame](#br-04-late-cancellation-time-frame)
+        - [BR-05: Attendance History Retention](#br-05-attendance-history-retention)
+        - [BR-06: No-Show Correction Time Frame](#br-06-no-show-correction-time-frame)
+        - [BR-07: Booking Rules](#br-07-booking-rules)
+        - [BR-08: Neutral Message Fields](#br-08-neutral-message-fields)
+        - [BR-09: MediDesk Synchronisation Rules](#br-09-medidesk-synchronisation-rules)
 - [6. Other Requirements](#6-other-requirements)
+    - [6.1 Requirements Traceability Matrix](#61-requirements-traceability-matrix)
 - [Appendix A: Glossary](#appendix-a-glossary)
 - [Appendix B: Analysis Models](#appendix-b-analysis-models)
 - [Appendix C: To Be Determined List](#appendix-c-to-be-determined-list)
 
 ---
 
-## Revision History
-
-| Name | Date | Reason For Changes | Version |
-| :--- | :--- | :--- | :--- |
-| | | | |
-
----
-
 ## 1. Introduction
 
 ### 1.1 Purpose
-<!-- Document target product, version/release scope, and whether this covers a full system or subsystem. -->
 This Software Requirement Specification (SRS) shows the requirements needed for developing ClinicBook (1.0), an online appointment booking system for a University HEalth Center (UHC). It covers the full ClinicBook system.
 
 ### 1.2 Document Conventions
-<!-- Document formatting rules, highlighting conventions, and requirement priority inheritance rules. -->
 - The Requirements are numbered from R01 until R15, grouped under features (from F1 to F5) in 'section 4'. Business rules are numbered from BR-01 to BR-09 in 'section 5.5', open questions TBD-01 onwards are shown in 'Appendix C', and prototype screens are referred to by starting with P- in 'Section 6.1'.
 - Each requirement is classified either as Functional (FR), non-functional (NFR) or as constraint (C).
 - Each feature has a priority (high,medium or low) based on: ratings for Benefit, Penalty, Cost and Risk from 1 (lowest) to 9 (highest). The requirements inherit the priority of the feature they are listed under. 
 - Terms and abbreviations used are defined in 'Appendix A' 
 
 ### 1.3 Intended Audience and Reading Suggestions
-<!-- Identify target reader roles, document organization, and recommended reading order by role. -->
 This SRS is made for the project Stakeholders:
 - **Dr. Miriam Kessler**: Head of the UHC and project client
 - **Clinicians**: Dr. Samir Haddad (general physician) and Ms. Eva Lindgren (psychologist)
@@ -101,7 +107,6 @@ Document Organization:
 Stakeholders should read sections 1,2 first and then features in section 4 and their business rules in section 5.5, at last they can also read Appendix C for the questions that havent been answered yet. Developers and Testers should read the full document, tests for each requirement in 6.1.
 
 ### 1.4 Product Scope
-<!-- Summarize product overview, benefits, objectives, goals, and alignment with business goals. -->
 Currently appointments can only be done during a short window period by phone in the morning or to pass by yourself. In that period alot of people call, more than what the line could handle, the reception team spends most of their day  booking calls, and some people who book appointments dont even show up which are just lost slots. ClinicBook is an online booking system that students and university employees can use themselves.
  
 ClinicBook gives a solution to this problem by letting students and employees book the appointments online. This helps us achieve these 4 business goals (BG):
@@ -119,7 +124,6 @@ Out of scope: medical records, prescriptions, billing and video consultations ar
 ## 2. Overall Description
 
 ### 2.1 Product Perspective
-<!-- Describe product origin/context, relationship to existing systems or larger systems, and key interfaces. -->
 Clinicbook is a new web-based booking system for the University Health Center (UHC), it provides basis medical care to enrolled students and employees of a university in Berlin.Adding the option to reserve appointments online.
 
 It doesn't replace MediDesk. The doctors still use MediDesk to keep the medical records and manage their calendars and schedule. The 2 systems exchange the booking data withing 60 seconds (BR-09), if a disagreement happen between the 2 databases they take the version in MediDesk (R14).
@@ -128,7 +132,6 @@ Clinicbooks relies on 2 university systems: single sign on for login (R03); Stud
  
 
 ### 2.2 Product Functions
-<!-- Provide a high-level summary of major product functions and how functional groups relate. -->
 ClinicBook provides five features, mentioned in Section 4:
 - **F1 – Appointment Booking, Rescheduling and Canceling:** patients view available slots, they can aswell book, reschedule or cancel their appointments.
 - **F2 – Appointment Reminders:** reminders gets sent to the patients before their appointments to either confirm or cancel the appointment.
@@ -139,7 +142,6 @@ ClinicBook provides five features, mentioned in Section 4:
 F1 is the core function. F2 sends emails or reminders to people before an appointment. F4 records an absence and warns the patient, F3 controls and restricts what each role can see and do in the other features, and F5 syncs the slots shown in F1 with MediDesk.
 
 ### 2.3 User Classes and Characteristics
-<!-- Identify anticipated user groups, their traits/privileges/expertise, and relative importance. -->
 | **User class** | **Who** | **Frequency of use** | **Technical expertise** | **Privileges (BR-01, BR-02)** |
 | :--- | :--- | :--- | :--- | :--- |
 | Patient | About 15,000 students and 2,500 university employees (5.1) | Occasionally, a few times per semester; peaks on Monday mornings, in the first four weeks of the semester and in flu season (5.1) | Varies; general web users, many on smartphones | Book, reschedule and cancel own appointments; see own data only; see other slots only as free or taken |
@@ -151,23 +153,19 @@ F1 is the core function. F2 sends emails or reminders to people before an appoin
 Patients and receptionists are the most important user classes, since BG1 and BG3 depend on patients booking by themselves instead of calling reception so the receptionists can focus on more important stuff.
 
 ### 2.4 Operating Environment
-<!-- Specify target hardware, operating system versions, and coexisting software components. -->
 Clinic book is an online system (website) that can be accessed through a web-browser from any device, patients login with their university account. It works in sync with MediDesk. 
 
 ### 2.5 Design and Implementation Constraints
-<!-- Record policies, hardware limits, tech/database choices, protocols, security, and coding standards. -->
 - Everyone must log in using their existing university account using the single sign-on (R03).
 - The system will process health-related data about identifiable people.
 - The budget is limited and cant be increased so developers should reuse university services in their favor like sending the reminders from the university email instead of sms or any other way thats needs separate investments.
 
 ### 2.6 User Documentation
-<!-- List accompanying user-facing documentation deliverables and expected formats or standards. -->
 - A short online help page for patients available in German and English.
 - A privacy notice for patients explaining what data ClinicBook stores, who can see it and how long it is kept.
 - A user guide for reception and clinicians.
 
 ### 2.7 Assumptions and Dependencies
-<!-- Capture assumed conditions and external project/component dependencies. -->
 Assumptions UHC still has to confirm:
 - booking rules and opening hours (BR-07)
 - no show and late cancellation rules (BR-03,BR-04,BR-06)
@@ -198,6 +196,8 @@ Dependencies: ClinicBook depends on MediDesk for the clinicians' calendars and o
 ---
 
 ## 4. System Features
+
+### 4.1 System Feature 1: Appointment Booking, Rescheduling and Canceling
 
 #### 4.1.1 Description and Priority
  **Priority: High (Benefit 9, Penalty 9, Cost 6, Risk 5)**
@@ -361,10 +361,23 @@ F1 is how the availability is presented for booking, F3 is who sees the availabi
 Planning volume: 15,000 students and 2,500 university employees. Peaks: Monday mornings, the first four weeks of each semester, and flu season (Nov–Feb).
 
 ### 5.2 Safety Requirements
-<!-- Specify loss/harm safeguards, prohibited actions, safety regulations, and certifications. -->
+
+ClinicBook is a booking system and gives no medical advice or care. The harm it could cause is a lost or wrong booking, or exposed appointment data. The safeguards below are enforced by the requirements cited. This section adds no numbered requirements.
+
+- **Failed changes:** a booking change that cannot be completed leaves the original appointment unchanged (R02).
+- **Interrupted MediDesk connection:** changes made while MediDesk is unreachable are kept and synchronised in order once it returns (R15). No booked appointment is removed to resolve a conflict (R14).
+- **Double booking:** reduced by keeping availability the same in both systems (R13, BR-09). Conflicts that still occur are resolved by R14.
+- **Sensitive bookings:** counselling bookings are hidden from roles that do not need them (BR-01) and never appear in reminders or warnings (R09).
 
 ### 5.3 Security Requirements
-<!-- Specify access/authentication rules, data protection/privacy controls, regulations, and certifications. -->
+
+This section adds no numbered requirements. It points to the ones that carry each concern.
+
+- **Authentication:** every user logs in through the University single sign-on, and ClinicBook stores no passwords (R03).
+- **Access control:** BR-01 and BR-02 are enforced by the server on every request, not only by hiding screens in the interface (R07).
+- **Data protection:** booking records are encrypted in storage and in transit (R08, TBD-01). Reminders, confirmation pages and warnings carry only the neutral fields (R09, BR-08). Attendance history stays in ClinicBook and is never sent to MediDesk (BR-09). Retention is BR-05 (TBD-02). Whether patient identity may be sent to MediDesk is TBD-05.
+- **Regulations:** ClinicBook handles health-related data about identifiable people (Known Constraint). The university is in Berlin, so GDPR is expected to apply, together with the university's privacy policies. The applicable regulations and policies are to be confirmed (TBD-09).
+- **Certifications:** none are stated in the case.
 
 ### 5.4 Software Quality Attributes
 <!-- Specify measurable quality targets (e.g., availability, maintainability, usability) and trade-off priorities. -->
