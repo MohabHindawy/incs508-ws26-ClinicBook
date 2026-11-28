@@ -556,7 +556,15 @@ Table A-1 contains the list of acronyms that appear in this document. Table A-2 
 ---
 
 ## Appendix B: Analysis Models
-<!-- Reference or embed diagrams/models such as DFDs, class diagrams, state diagrams, or ERDs. -->
+
+Shows the states an appointment passes through. Time frames come from the Business Rules, not from this diagram.
+
+![Appointment State Diagram](images/appointment-state-diagram.png)
+
+- A cancellation or reschedule by a patient within the BR-04 time frame is also recorded as a late cancellation (R10). It is a record in the attendance history, not a state.
+- Every state change to or from a booked slot is sent to MediDesk (R13).
+- Reminders (R04) are sent while the appointment is Booked or Confirmed, and withdrawn on Cancelled and on reschedule.
+
 
 ---
 
