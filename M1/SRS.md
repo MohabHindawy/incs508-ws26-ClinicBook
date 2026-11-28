@@ -182,16 +182,28 @@ Dependencies: ClinicBook depends on MediDesk for the clinicians' calendars and o
 ## 3. External Interface Requirements
 
 ### 3.1 User Interfaces
-<!-- Define logical UI traits, style guides, layout rules, standard controls/shortcuts, and error display rules. -->
+* clinicbook shall provide a simple interface for patients and clinics staff
+* patients will be ale to login, view appointments, change appointments , cancel appointments and book appointments
+* clinic staff will be able to manage and view appointment schedules
+* the interface will work on any device including mobiles, tablets and computers.
 
 ### 3.2 Hardware Interfaces
-<!-- Define logical/physical hardware interfaces, supported devices, data/control flows, and protocols. -->
+* internet access in needed for using the interface
+* the system doesn't require any special hardware
+* users will access clinicbook through a device with a web browser 
 
 ### 3.3 Software Interfaces
-<!-- Define connections to external software/databases/libraries, data exchanges, and sharing rules. -->
+* clinicbook will associate with medidesk, the system used by the clinic to manage doctor's calendars and appointments
+* clinicbook will exchange appointment and availability information with medidesk
+* clinicboook will send new changes and updates regarding bookings, cancellations, and appointments to medidesk
+* clinicbook won't exchange any medical records with medidesk
 
 ### 3.4 Communications Interfaces
-<!-- Define communication channels, protocols, message formats, security/encryption, and sync/rate rules. -->
+* communications between medidesk and clinicbook is through an internet access
+* the connection between medidesk and clinicbook will be secured
+* updates will be exchanged within 60 seconds under normal conditions
+* if communincaitoan fails , clinicbook shall retry the synchronization
+* if synchronization fails , clinicbook will display an error message to authorized staff
 
 ---
 
