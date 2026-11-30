@@ -35,7 +35,7 @@ type Target = Pick<Appointment, 'patientId'> & Partial<Pick<Appointment, 'clinic
 
 export function isOwn(user: User, target: Target): boolean {
   if (user.role === 'patient') return target.patientId === user.id
-  if (user.role === 'nurse') return (user.pairedWith ?? []).includes(target.clinicianId ?? '')
+  if (user.role === 'nurse') return target.clinicianId === user.id || (user.pairedWith ?? []).includes(target.clinicianId ?? '')
   return target.clinicianId === user.id
 }
 

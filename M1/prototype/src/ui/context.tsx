@@ -53,12 +53,12 @@ export function useApp(): App {
   return app
 }
 
-/** The small prototype ID that ties a screen to SRS 6.1. */
+/** The small prototype ID that ties a screen to SRS 6. */
 export const Trace = ({ id, reqs }: { id: string; reqs: string }) => (
-  <span className="trace" title="Prototype ID and requirement from SRS 6.1">{id} · {reqs}</span>
+  <span className="trace" title="Prototype ID and requirement from SRS 6">{id} · {reqs}</span>
 )
 
-/** Every demonstrable screen carries its SRS 6.1 prototype ID and requirement IDs. */
+/** Every demonstrable screen carries its SRS 6 prototype ID and requirement IDs. */
 export function Screen({ id, reqs, title, intro, actions, children }: {
   id: string; reqs: string; title: string; intro?: ReactNode; actions?: ReactNode; children: ReactNode
 }) {

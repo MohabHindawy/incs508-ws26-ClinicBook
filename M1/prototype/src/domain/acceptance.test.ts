@@ -1,4 +1,4 @@
-// Acceptance tests taken from the "Verification Test" column of SRS section 6.1.
+// Acceptance tests taken from the "Verification Test" column of SRS section 6.
 import { describe, expect, it } from 'vitest'
 import { canDo, slotView, visibleAppointments, visibleHistory } from './access.ts'
 import { book, cancel, markArrival, reschedule, signIn } from './booking.ts'
@@ -255,9 +255,10 @@ describe('R07 BR-01 visibility and BR-02 actions', () => {
     expect(visibleAppointments(s, 'novak')[0].status).toBe('no-show')
   })
 
-  it('shows the nurse only the paired physician', () => {
+  it('shows the nurse their own nurse appointments and the paired physician', () => {
     const { s, general } = seeded()
-    expect(visibleAppointments(s, 'becker').map((r) => r.id)).toEqual([general.id])
+    const nurse = must(request(s, 'nurse', on(8, 12), 'omar'))
+    expect(visibleAppointments(s, 'becker').map((r) => r.id)).toEqual([general.id, nurse.id])
   })
 
   it('shows reception everything including contact details', () => {

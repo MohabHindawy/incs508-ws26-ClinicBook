@@ -117,7 +117,7 @@ export const SCENARIOS: Scenario[] = [
     steps: [
       'Under “Send a forbidden request”, press each button: every one shows “Access denied”.',
       'Under “Open ClinicBook as”, pick Jana Novak: reception sees every appointment, with contact details.',
-      'Use Behind the scenes → Roles and access to switch accounts. Dr. Haddad sees only their own. Nurse Becker sees the paired physician and has no buttons. Ms. Lindgren sees counselling.',
+      'Use Behind the scenes → Roles and access to switch accounts. Dr. Haddad sees only their own. Nurse Becker sees own nurse appointments and the paired physician and has no buttons. Ms. Lindgren sees counselling.',
       'Open ClinicBook as Sofia Rossi, press “Book appointment”, choose Nurse appointment and 9 December: 11:00 is someone else’s, and you only see it crossed out.',
     ],
   },

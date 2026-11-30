@@ -129,7 +129,7 @@ export function StepsPanel({ scenarioId, onScenario, onClose }: {
         <button className="link" onClick={onClose}><X size={15} />Close</button>
       </header>
       <ol>{scenario.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-      <p className="trace">SRS 6.1: {scenario.screens}</p>
+      <p className="trace">SRS 6: {scenario.screens}</p>
       <div className="steps-nav">
         <button onClick={() => onScenario(scenario.id)}><RotateCcw size={15} />Restart</button>
         <div className="row">

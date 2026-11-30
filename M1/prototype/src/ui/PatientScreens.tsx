@@ -348,8 +348,8 @@ export function PrivacyPage() {
       <p>{tr('Your bookings (time, type, clinician), your name, university ID and contact details, and your attendance history.',
         'Ihre Buchungen (Zeit, Art, behandelnde Person), Name, Universitäts-ID, Kontaktdaten und Ihr Anwesenheitsverlauf.')}</p>
       <h3><UserRound size={18} />{tr('Who can see it', 'Wer es sehen kann')}</h3>
-      <p>{tr('You and reception see everything about your bookings. Clinicians see only their own appointments (the nurse: those of the paired physician), without your contact details or history.',
-        'Sie und der Empfang sehen alles zu Ihren Buchungen. Behandelnde sehen nur ihre eigenen Termine (die Pflegekraft: die der zugeordneten Ärztin bzw. des Arztes), ohne Kontaktdaten und Verlauf.')}</p>
+      <p>{tr('You and reception see everything about your bookings. Clinicians see only their own appointments (the nurse: own nurse appointments and those of the paired physician), without your contact details or history.',
+        'Sie und der Empfang sehen alles zu Ihren Buchungen. Behandelnde sehen nur ihre eigenen Termine (die Pflegekraft: eigene Pflegetermine und die der zugeordneten Ärztin bzw. des Arztes), ohne Kontaktdaten und Verlauf.')}</p>
       <h3><Clock3 size={18} />{tr('How long', 'Wie lange')}</h3>
       <p>{tr('Late cancellations, arrival data and warning logs: 90 days. No-show records: 12 months, pending the DPO decision.',
         'Späte Absagen, Ankunftsdaten und Warnprotokolle: 90 Tage. Versäumte Termine: 12 Monate, vorbehaltlich der Entscheidung des Datenschutzbeauftragten.')}</p>

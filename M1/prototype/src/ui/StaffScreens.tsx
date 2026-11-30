@@ -25,7 +25,7 @@ export function SchedulePage() {
   const scope = reception
     ? tr('All appointments. You can book, change, cancel and mark arrivals.', 'Alle Termine. Sie können buchen, ändern, stornieren und Ankünfte vermerken.')
     : viewer.role === 'nurse'
-      ? `${tr('Read only. Shows the paired physician: ', 'Nur Lesen. Zeigt die zugeordnete Person: ')}${viewer.pairedWith?.map((id) => userById(id).name).join(', ')}`
+      ? `${tr('Read only. Shows your own nurse appointments and the paired physician: ', 'Nur Lesen. Zeigt eigene Pflegetermine und die zugeordnete Person: ')}${viewer.pairedWith?.map((id) => userById(id).name).join(', ')}`
       : tr('Your own appointments. You can reschedule or cancel them.', 'Ihre eigenen Termine. Sie können sie verschieben oder stornieren.')
 
   const actions = (a: AppointmentView) => {

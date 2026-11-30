@@ -18,7 +18,7 @@ Open the address that Vite prints (normally <http://localhost:5173>).
 Other commands:
 
 ```bash
-npm test           # business-rule tests based on SRS 6.1
+npm test           # business-rule tests based on SRS 6
 npm run test:e2e   # clicks through R01 to R15 in a real browser
 npm run build      # type check and production build
 ```
@@ -40,7 +40,7 @@ The screen has two parts:
    **Next event**, or use **Change time**. It starts on **Monday 7 December 2026, 09:00**.
 3. **Behind the scenes** opens the simulated mail server, MediDesk, the reminder send log,
    roles and access, and encryption. These pages have a purple header and a **Back to ClinicBook** button.
-4. The small grey labels, such as `P-Schedule · R07`, are the prototype IDs from SRS 6.1.
+4. The small grey labels, such as `P-Schedule · R07`, are the prototype IDs from SRS 6.
 5. **Reset** restores the starting data. Reloading the page does the same.
 6. Dates are day, month, year. Type them as `DD/MM/YYYY HH:MM` with a 24-hour time, for example `22/12/2026 10:00`.
 7. Pop-up messages close by themselves after 8 seconds. The red synchronisation error (R15) and the
@@ -68,7 +68,7 @@ All patient data is fictional.
 
 ## Traceability
 
-| Requirement | Prototype IDs (SRS 6.1) | Where in the app | Main code in `src/` |
+| Requirement | Prototype IDs (SRS 6) | Where in the app | Main code in `src/` |
 | --- | --- | --- | --- |
 | R01 | P-Book, P-Slots, P-Confirm | Book appointment | `domain/booking.ts` `book` |
 | R02 | P-MyAppointments, P-Reschedule, P-CancelConfirm | My appointments, Schedule | `domain/booking.ts` `reschedule`, `cancel` |

@@ -158,7 +158,7 @@ footer { display: flex; justify-content: center; align-items: center; flex-wrap:
 .screen-head h3 { display: flex; align-items: center; gap: .45rem; margin: 0; }
 .head-side { display: flex; flex-direction: column; align-items: flex-end; gap: .6rem; }
 .intro { color: var(--muted); max-width: 60ch; margin: 0; }
-/* The SRS 6.1 prototype ID: present for traceability, quiet for the user. */
+/* The SRS 6 prototype ID: present for traceability, quiet for the user. */
 .trace { font-size: .7rem; color: #5f757c; font-weight: 500; }
 .hint { font-size: .88rem; color: var(--muted); }
 p.hint svg { vertical-align: -2px; margin-right: .3rem; }

@@ -175,6 +175,7 @@ test('R07 who sees and does what', async ({ page }) => {
 
   await behindTheScenes(page, 'Roles and access')
   await openAs('Nurse Tom Becker')
+  await expect(page.locator('.schedule tbody tr')).toHaveCount(2)
   await expect(page.locator('.schedule tbody button')).toHaveCount(0)
 
   await behindTheScenes(page, 'Roles and access')
