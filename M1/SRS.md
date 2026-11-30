@@ -490,7 +490,7 @@ Outgoing reminders, confirmation pages and warnings contain only: date, time, UH
 
 ## 6. Other Requirements
 
-These are issues which are not covered in Sections 3 to 5. This section does not add any additional requirements. The traceability for each of the points is in Section 6.1.
+These are issues which are not covered in Sections 3 to 5. This section does not add any additional requirements.
 
 - **Language:** ClinicBook is available in German and English. Language chosen by the patient is relevant for the whole interface and for all emails sent to the patient (4.1.1, R04).
 - **Time zone:** times are given in UHC's local time (Berlin). *(This is our proposal, because the case does not give any information on this.)*
@@ -500,8 +500,6 @@ These are issues which are not covered in Sections 3 to 5. This section does not
 - **Re-use:** ClinicBook reuses the University single sign-on (R03) and the University mail server (R04, R12); therefore, there is no need to purchase any other login and SMS service (2.5).
 - **Data migration:** there is no previous version of ClinicBook; hence no migration from any such version is required. How appointments in MediDesk at go-live are moved to ClinicBook is addressed in TBD-04.
 - **Budget & Deadline:** budget and deadline remain to be confirmed (TBD-08).
-
-### 6.1 Requirements Traceability Matrix
 
 This table maps every requirement to its feature, class, case description source, prototype functionality and verification test. It defines no new requirements. 
 
