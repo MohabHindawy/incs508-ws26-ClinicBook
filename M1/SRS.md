@@ -74,6 +74,14 @@ Koret elbo3bo3
 
 ---
 
+## Revision History
+
+| Name                                                                                       | Date       | Reason For Changes                                                                                              | Version |
+| :----------------------------------------------------------------------------------------- | :--------- | :-------------------------------------------------------------------------------------------------------------- | :------ |
+| Mohab Khaled, Ahmed Alaa, Mohammed Fady, Yassin Ahmed, Moaz Abozaid, Sam Shady, Yusuf Eser | 30/11/2026 | Initial complete SRS release covering features F1–F5, business rules, traceability matrix, and prototype index. | 1.0     |
+
+---
+
 ## 1. Introduction
 
 ### 1.1 Purpose
