@@ -18,6 +18,7 @@ Koret elbo3bo3
     - [1.2 Document Conventions](#12-document-conventions)
     - [1.3 Intended Audience and Reading Suggestions](#13-intended-audience-and-reading-suggestions)
     - [1.4 Product Scope](#14-product-scope)
+    - [1.5 References](#15-references)
 - [2. Overall Description](#2-overall-description)
     - [2.1 Product Perspective](#21-product-perspective)
     - [2.2 Product Functions](#22-product-functions)
@@ -63,8 +64,6 @@ Koret elbo3bo3
 - [Appendix B: Analysis Models](#appendix-b-analysis-models)
 - [Appendix C: To Be Determined List](#appendix-c-to-be-determined-list)
 
----
-
 ## Revision History
 
 | Name                                                                                       | Date       | Reason For Changes                                                                                              | Version |
@@ -76,15 +75,18 @@ Koret elbo3bo3
 ## 1. Introduction
 
 ### 1.1 Purpose
-This Software Requirement Specification (SRS) shows the requirements needed for developing ClinicBook (1.0), an online appointment booking system for a University Health Center (UHC). It covers the full ClinicBook system.
+
+This Software Requirement Specification (SRS) shows the requirements needed for developing ClinicBook, an online appointment booking system for a University Health Center (UHC). It covers the full ClinicBook system.
 
 ### 1.2 Document Conventions
+
 - The Requirements are numbered from R01 until R15, grouped under features (from F1 to F5) in 'section 4'. Business rules are numbered from BR-01 to BR-09 in 'section 5.5', open questions TBD-01 onwards are shown in 'Appendix C', and prototype screens are referred to by starting with P- in 'Section 6'.
 - Each requirement is classified either as Functional (FR), non-functional (NFR) or as constraint (C).
 - Each feature has a priority (high,medium or low) based on: ratings for Benefit, Penalty, Cost and Risk from 1 (lowest) to 9 (highest). The requirements inherit the priority of the feature they are listed under. 
 - Terms and abbreviations used are defined in 'Appendix A' 
 
 ### 1.3 Intended Audience and Reading Suggestions
+
 This SRS is made for the project Stakeholders:
 - **Dr. Miriam Kessler**: Head of the UHC and project client
 - **Clinicians**: Dr. Samir Haddad (general physician) and Ms. Eva Lindgren (psychologist)
@@ -105,6 +107,7 @@ Document Organization:
 Stakeholders should read sections 1,2 first and then features in section 4 and their business rules in section 5.5, at last they can also read Appendix C for the questions that havent been answered yet. Developers and Testers should read the full document, tests for each requirement in 6.
 
 ### 1.4 Product Scope
+
 Currently appointments can only be done during a short window period by phone in the morning or to pass by yourself. In that period a lot of people call, more than what the line could handle, the reception team spends most of their day  booking calls, and some people who book appointments don't even show up which are just lost slots. ClinicBook is an online booking system that students and university employees can use themselves.
  
 ClinicBook gives a solution to this problem by letting students and employees book the appointments online. This helps us achieve these 4 business goals (BG):
@@ -118,8 +121,9 @@ In scope: online booking, rescheduling and appointments cancellation, showing fr
 Out of scope: medical records, prescriptions, billing and video consultations are listed as out of scope since version 1.0 is just a booking system that still depends on MediDesk for getting these data.
 
 ### 1.5 References
+
 * **ClinicBook Case Description:** UHC online appointment booking project case description (repository for the course). Describes the business situation, participants, business objectives (BG1-BG4), scope, and constraints.
-* **Principle-Based Requirements Engineering (PBRE) Lecture:** Course lecture slides and notes concerning requirements engineering principles, requirement smells, and requirement quality.
+* **Principle-Based Requirements Engineering (PDRE) Lecture:** Course lecture slides and notes concerning requirements engineering principles, requirement smells, and requirement quality.
 * **ClinicBook Prototype:** Prototype of the web-based application in the project repository (screens and simulations `P-Book` to `P-SyncError` as described in Section 6).
 
 ---
@@ -127,24 +131,26 @@ Out of scope: medical records, prescriptions, billing and video consultations ar
 ## 2. Overall Description
 
 ### 2.1 Product Perspective
-Clinicbook is a new web-based booking system for the University Health Center (UHC), it provides basis medical care to enrolled students and employees of a university in Berlin. Adding the option to reserve appointments online.
+
+ClinicBook is a new web-based booking system for the University Health Center (UHC), which provides basic medical care to enrolled students and employees of a university in Berlin, adding the option to reserve appointments online.
 
 It doesn't replace MediDesk. The doctors still use MediDesk to keep the medical records and manage their calendars and schedule. The two systems exchange booking data in both directions (F5, BR-09). When their availability differs, MediDesk's version is used (R14).
 
-ClinicBook relies on 2 university systems: single sign on for login (R03); Students and employees must login with their university account, and the university mail server to send reminders (R04) and warnings if someone skipped appointments (R12).
- 
+ClinicBook relies on 2 university systems: single sign on for login (R03); Students and employees must login with their university account, and the university mail server to send reminders (R04) and warnings if someone skipped appointments (R12). 
 
 ### 2.2 Product Functions
+
 ClinicBook provides five features, mentioned in Section 4:
-- **F1 – Appointment Booking, Rescheduling and Canceling:** patients view available slots, they can as well book, reschedule or cancel their appointments.
-- **F2 – Appointment Reminders:** reminders gets sent to the patients before their appointments to either confirm or cancel the appointment.
-- **F3 – Role-Based Data Visibility:** each role can only see and access the data it is allowed to.
-- **F4 – No-Show and Late-Cancellation Handling:** missed appointments and late cancellations are recorded in the patients appointments history and handled by sending the patient a warning if he didn't show-up.
-- **F5 – MediDesk Synchronisation:** the appointments timings and availability are kept in sync between the ClinicBook and MediDesk.
+- **F1 - Appointment Booking, Rescheduling and Canceling:** patients view available slots, they can as well book, reschedule or cancel their appointments.
+- **F2 - Appointment Reminders:** reminders gets sent to the patients before their appointments to either confirm or cancel the appointment.
+- **F3 - Role-Based Data Visibility:** each role can only see and access the data it is allowed to.
+- **F4 - No-Show and Late-Cancellation Handling:** missed appointments and late cancellations are recorded in the patients appointments history and handled by sending the patient a warning if he didn't show-up.
+- **F5 - MediDesk Synchronisation:** the appointments timings and availability are kept in sync between the ClinicBook and MediDesk.
 
 F1 is the core function. F2 sends emails or reminders to people before an appointment. F4 records an absence and warns the patient, F3 controls and restricts what each role can see and do in the other features, and F5 syncs the slots shown in F1 with MediDesk.
 
 ### 2.3 User Classes and Characteristics
+
 | **User class**    | **Who**                                                             | **Frequency of use**                                                                                                              | **Technical expertise**                             | **Privileges (BR-01, BR-02)**                                                                                      |
 | :---------------- | :------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------- |
 | Patient           | About 15,000 students and 2,500 university employees (assumed, 5.1) | Occasionally, a few times per semester; peaks on Monday mornings, in the first four weeks of the semester and in flu season (5.1) | Varies; general web users, many on smartphones      | Book, reschedule and cancel own appointments; see own data only; see other slots only as free or taken             |
@@ -156,26 +162,30 @@ F1 is the core function. F2 sends emails or reminders to people before an appoin
 Patients and receptionists are the most important user classes, since BG1 and BG3 depend on patients booking by themselves instead of calling reception so the receptionists can focus on more important stuff.
 
 ### 2.4 Operating Environment
-Clinic book is an online system (website) that can be accessed through a web-browser from any device, patients login with their university account. It works in sync with MediDesk. 
+
+ClinicBook is an online system (website) that can be accessed through a web browser from any device, where patients log in with their university account. It works in sync with MediDesk (supported browsers and hosting environment: TBD-07).
 
 ### 2.5 Design and Implementation Constraints
+
 - Everyone must log in using their existing university account through single sign-on (R03), except when confirming attendance via a one-time reminder link (R05).
 - The system will process health-related data about identifiable people.
-- The budget is limited and cannot be increased so developers should reuse university services in their favor like sending the reminders from the university email instead of sms or any other way that need separate investments.
+- The budget is limited and cannot be increased (TBD-08), so developers should reuse university services in their favor, such as sending reminders via university email instead of SMS or any other method that needs separate investment.
 
 ### 2.6 User Documentation
+
 - A short online help page for patients available in German and English.
 - A privacy notice for patients explaining what data ClinicBook stores, who can see it and how long it is kept.
 - A user guide for reception and clinicians.
 
 ### 2.7 Assumptions and Dependencies
+
 Assumptions UHC still has to confirm:
 - booking rules and opening hours (BR-07)
 - no show and late cancellation rules (BR-03,BR-04,BR-06)
 - access rights are also assumed (BR-01,BR-02)
 - MediDesk can be reached by ClinicBook for the exchange defined in BR-09. How MediDesk exposes its calendar is still open (TBD-04).
 - we also assumed that every patient has an active working university account
-- Receptionists must mark when patients arrives to avoid false warnings
+- Receptionists must mark when patients arrive to avoid false warnings.
 - The doctors or Clinicians keep their MediDesk calendar updated.
 - The planning volumes and peak periods in Section 5.1 are our assumptions, since the case leaves them open (TBD-10).
  
@@ -186,6 +196,7 @@ Dependencies: ClinicBook depends on MediDesk for the clinicians' calendars and o
 ## 3. External Interface Requirements
 
 ### 3.1 User Interfaces
+
 * ClinicBook offers an interface for patients, reception, and clinicians in German and English (4.1.1).
  * Patients can log in, see available slots, and book, reschedule, and cancel their own appointments (R01–R03).
  * Receptionists can book, reschedule, and cancel appointments for any patient and indicate their arrival. General physicians and the psychologist can see their own appointments and reschedule or cancel them, but they cannot book. Nurses can only see their own nurse appointments and the appointments of their paired physicians (BR-01, BR-02).
@@ -193,14 +204,17 @@ Dependencies: ClinicBook depends on MediDesk for the clinicians' calendars and o
 * The interface is usable both from desktop and mobile browsers (2.4).
 
 ### 3.2 Hardware Interfaces
+
 * ClinicBook has no hardware interface. Users need a device with a web browser and an internet connection.
 
 ### 3.3 Software Interfaces
+
 * **MediDesk:** The practice management application used by UHC to manage schedules for its clinicians. ClinicBook sends and receives information regarding appointments and availability in both directions via this service using only the BR-09 data items. Medical records are not exchanged. Interface specifications: TBD-04.
  * **University single sign-on:** ClinicBook directs the user to the University’s login page and receives the authenticated identity (R03). Attributes and protocol: TBD-11.
  * **University mail server:** ClinicBook passes it reminders and no-show notifications for distribution to patient accounts at the university (R04, R12). Information exchange is limited to neutral data (BR-08, R09). Method of submission: TBD-11.
 
 ### 3.4 Communications Interfaces
+
 * Users access ClinicBook via their web browser. The communication is encrypted in transit (R08).
  * ClinicBook and the University Single Sign-On system exchange user login details at the time a user accesses ClinicBook or clicks on the Cancel link in a reminder (R03, R05).
  * ClinicBook sends emails to the University email server (R04, R12).
@@ -213,6 +227,7 @@ Dependencies: ClinicBook depends on MediDesk for the clinicians' calendars and o
 ### 4.1 System Feature 1: Appointment Booking, Rescheduling and Canceling
 
 #### 4.1.1 Description and Priority
+
  **Priority: High (Benefit 9, Penalty 9, Cost 6, Risk 5)**
 
 Patients (students and staff members of the university) use ClinicBook for finding a vacant slot and scheduling, changing or cancelling the appointment without calling reception. Reception can do this on behalf of the patient (BR-02). This is how the project provides BG1 and BG3.
@@ -242,11 +257,12 @@ Keeping availability current is F5, who sees what is F3, and the consequences of
 
 + **R01 \[FR]:** The system must provide the functionality for the user authorized under BR-02 to see available slots and make an appointment for the patient provided that the slot lies within the BR-07 opening hours and booking window and the booking stays within the BR-07 per-patient limits.
 + **R02 \[FR]:** The system must provide the functionality for the user authorized under BR-02 to reschedule an appointment to another available slot of the same type within the BR-07 booking window, or to cancel it, until its start time. The released slot must be available for booking immediately. If a reschedule cannot be completed, the original appointment must remain unchanged. Whether the operation is a late cancellation or not is determined by F4 (R10).
-+ **R03 \[C]:** All ClinicBook users must use the University single sign-on authentication except for a patient who will confirm their presence via the link in the appointment reminder (R05). ClinicBook should not save passwords, and users without an active University account should not be able to access it (reception and clinician accounts: TBD-03).
++ **R03 \[C]:** All ClinicBook users must use the University single sign-on authentication except for a patient who will confirm their presence via the link in the appointment reminder (R05). ClinicBook must not save passwords, and users without an active University account must not be able to access it (reception and clinician accounts: TBD-03).
 
 ### 4.2 System Feature 2: Appointment Reminders
 
 #### 4.2.1 Description and Priority
+
 **Priority: High (Benefit 8, Penalty 7, Cost 3, Risk 3)**
 
 ClinicBook sends an e-mail reminder to the patient before every clinic appointment and allows patients to confirm their attendance to avoid empty appointments. This is how the project implements BG2.
@@ -281,6 +297,7 @@ Cancelling, even from the reminder, is F1 (R02). Confidentiality of the reminder
 ### 4.3 System Feature 3: Role-Based Data Visibility
 
 #### 4.3.1 Description and Priority
+
  **Priority: High (Benefit 8, Penalty 9, Cost 5, Risk 6)**
  
 Access rights define what each role (patient, receptionist, general physician, nurse, psychologist) can access and perform to ensure that only information related to the appointment is accessible and nothing personal is revealed regarding the patient. This is how the project ensures the delivery of BG4.
@@ -309,6 +326,7 @@ The visibility of no-show history is defined here. Definition and logging of no-
 ### 4.4 System Feature 4: No-Show and Late-Cancellation Handling
 
 #### 4.4.1 Description and Priority
+
 **Priority: Medium (Benefit 7, Penalty 5, Cost 3, Risk 3)**
 
 ClinicBook detects no-shows and late cancellations, enters them into the attendance history of the patient, and notifies the patient on a no-show. This is the way BG2's no-show handling requirement is implemented by the project.
@@ -371,7 +389,8 @@ F1 is how the availability is presented for booking, F3 is who sees the availabi
 ## 5. Other Nonfunctional Requirements
 
 ### 5.1 Performance Requirements
-Planning volume: 15,000 students and 2,500 university employees. Peaks: Monday mornings, the first four weeks of each semester, and flu season (Nov–Feb).
+
+Planning volume: 15,000 students and 2,500 university employees. Peaks: Monday mornings, the first four weeks of each semester, and flu season (Nov–Feb) (TBD-10).
 
 ### 5.2 Safety Requirements
 
@@ -520,7 +539,7 @@ This table maps every requirement to its feature, class, case description source
 | **R08** | NFR   | F3      | BG4; Known Constraint ("health-related data about identifiable people"); DPO, University IT                                                                  | `P-EncryptionStatus` (back-end / configuration view)                  | Check network traffic and booking record storage against the University IT cryptographic standard (TBD-01). Failure if any patient identifier, contact information, appointment type, clinician, or no-show information is stored or communicated in the clear.                                                                                                                                  |
 | **R09** | FR    | F3      | BG4; Known Constraint (sensitive counselling bookings); DPO, Psychologist, Student Union                                                                     | `P-ReminderEmail`, `P-Confirmed`, `P-WarningEmail`                    | Fire a reminder for counselling (R04), a confirmation form (R05) and a no-show warning (R12). It fails if there is any indication of patient’s identification, contact information, appointment category, doctor or history of no-show in any of these. Counselling appointment triggers the same alert as a general one.                                                                        |
 | **R10** | FR    | F4      | BG2; Left Open ("How no-shows are handled", "Booking and cancellation rules")                                                                                | `P-SimulateTime`, `P-MyAppointments`, `P-Schedule`                    | If the clock is advanced by 21 minutes from the start time without any indication of arrival, it is recorded as a no-show; if the patient arrives at 19 minutes, there will be no record. If the patient cancels 3 hours before the start time, it will be recorded as late, but if canceled 3 hours 1 minute before, there will be no record.                                                   |
-| **R11** | FR    | F4      | BG2; Left Open ("How no-shows are handled"); Receptionist and Student Union fairness concerns                                                                | `P-MarkArrival`, `P-MyHistory`                                        | The receptionist will register a no-show at 23:59 on the appointment date: the no-show will be canceled, the appointment will be marked as arrived, and any warning that was issued will still be active. If this is done at 00:00 on the next day, it will be declined because it has expired. (R07)                                                                                            |
+| **R11** | FR    | F4      | BG2; Left Open ("How no-shows are handled"); Receptionist and Student Union fairness concerns                                                                | `P-MarkArrival`, `P-MyHistory`                                        | A receptionist marks arrival for a no-show at 23:59 on the appointment date: the no-show is removed, the appointment is marked as arrived, and any warning already issued remains. Attempting this at 00:00 on the next day is declined because the correction time frame has expired. A non-receptionist attempting this is denied (R07).                                                       |
 | **R12** | FR    | F4      | BG2; BG4; Left Open ("How no-shows are handled")                                                                                                             | `P-WarningEmail`                                                      | A no-show will receive an email warning with just the neutral fields. A late cancellation will not receive any warning at all.                                                                                                                                                                                                                                                                   |
 | **R13** | FR    | F5      | Scope Hints ("ClinicBook to work with MediDesk"); Left Open ("How ClinicBook and MediDesk exchange data"); BG1, BG3                                          | `P-Sync`                                                              | A booking in ClinicBook appears in MediDesk within the BR-09 propagation time, and a calendar change in MediDesk appears in ClinicBook within the same time.                                                                                                                                                                                                                                     |
 | **R14** | FR    | F5      | Context (MediDesk is where clinicians "manage their calendars"); Left Open ("How ClinicBook and MediDesk exchange data")                                     | `P-Conflict`                                                          | Availability is set to be different for the same time slot in both systems: ClinicBook uses the availability of MediDesk. Block the time slot in MediDesk that is booked in ClinicBook: booking remains, notification is made to reception (TBD-06).                                                                                                                                             |
