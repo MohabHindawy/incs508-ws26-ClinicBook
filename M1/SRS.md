@@ -58,15 +58,6 @@ Koret elbo3bo3
     - [5.3 Security Requirements](#53-security-requirements)
     - [5.4 Software Quality Attributes](#54-software-quality-attributes)
     - [5.5 Business Rules](#55-business-rules)
-        - [BR-01: Data Visibility Matrix](#br-01-data-visibility-matrix)
-        - [BR-02: Role Actions Matrix](#br-02-role-actions-matrix)
-        - [BR-03: No-Show Time Frame](#br-03-no-show-time-frame)
-        - [BR-04: Late-Cancellation Time Frame](#br-04-late-cancellation-time-frame)
-        - [BR-05: Attendance History Retention](#br-05-attendance-history-retention)
-        - [BR-06: No-Show Correction Time Frame](#br-06-no-show-correction-time-frame)
-        - [BR-07: Booking Rules](#br-07-booking-rules)
-        - [BR-08: Neutral Message Fields](#br-08-neutral-message-fields)
-        - [BR-09: MediDesk Synchronisation Rules](#br-09-medidesk-synchronisation-rules)
 - [6. Other Requirements](#6-other-requirements)
 - [Appendix A: Glossary](#appendix-a-glossary)
 - [Appendix B: Analysis Models](#appendix-b-analysis-models)
@@ -125,6 +116,11 @@ ClinicBook gives a solution to this problem by letting students and employees bo
 In scope: online booking, rescheduling and appointments cancellation, showing free slots, sending notifications and reminders for the appointment, reception and clinicians can view the schedule, handles the "not showing up for an appointment" problem and keep in sync with MediDesk.
  
 Out of scope: medical records, prescriptions, billing and video consultations are listed as out of scope since version 1.0 is just a booking system that still depends on MediDesk for getting these data.
+
+### 1.5 References
+* **ClinicBook Case Description:** UHC online appointment booking project case description (repository for the course). Describes the business situation, participants, business objectives (BG1-BG4), scope, and constraints.
+* **Principle-Based Requirements Engineering (PBRE) Lecture:** Course lecture slides and notes concerning requirements engineering principles, requirement smells, and requirement quality.
+* **ClinicBook Prototype:** Prototype of the web-based application in the project repository (screens and simulations `P-Book` to `P-SyncError` as described in Section 6).
 
 ---
 
