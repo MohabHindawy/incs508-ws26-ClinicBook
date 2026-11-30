@@ -382,6 +382,10 @@ This section adds no numbered requirements. It points to the ones that carry eac
 ### 5.4 Software Quality Attributes
 <!-- Specify measurable quality targets (e.g., availability, maintainability, usability) and trade-off priorities. -->
 
+- Usability: The system must provide a good user friendly responsive GUI in 2 languages: German, and English. It also must be accessible from different platforms like Mobiles and Laptops.
+- Reliability: The system must have bookings saved and preserved in case of failures, and sync pending changes when MediDesk becomes available (R14, 15).
+- Maintainability: The system should make updating features independant and make business rules configurable, with more priority for security and data integrity than for performance.
+
 ### 5.5 Business Rules
 #### BR-01: Data Visibility Matrix _(Used by: F1, F2, F3, F4)_
 
