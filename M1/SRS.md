@@ -78,7 +78,7 @@ Koret elbo3bo3
 ## 1. Introduction
 
 ### 1.1 Purpose
-This Software Requirement Specification (SRS) shows the requirements needed for developing ClinicBook (1.0), an online appointment booking system for a University HEalth Center (UHC). It covers the full ClinicBook system.
+This Software Requirement Specification (SRS) shows the requirements needed for developing ClinicBook (1.0), an online appointment booking system for a University Health Center (UHC). It covers the full ClinicBook system.
 
 ### 1.2 Document Conventions
 - The Requirements are numbered from R01 until R15, grouped under features (from F1 to F5) in 'section 4'. Business rules are numbered from BR-01 to BR-09 in 'section 5.5', open questions TBD-01 onwards are shown in 'Appendix C', and prototype screens are referred to by starting with P- in 'Section 6.1'.
@@ -100,14 +100,14 @@ Document Organization:
 - Section 2 gives an overview of the project, its users and the constraints.
 - Section 3 contains the external interface requirements.
 - Section 4 lists the 5 system features and their requirements.
-- Sections 5 contains the non-functional requirements aswell as the business rules (in 5.5) section 4 refers to.
-- Section 6 has the requirement tracability matrix (in 6.1).
+- Sections 5 contains the non-functional requirements as well as the business rules (in 5.5) section 4 refers to.
+- Section 6 has the requirement traceability matrix (in 6.1).
 - Appendices: A is a glossary, B analysis models, and C lists the To Be Determined (TBD) questions.
 
 Stakeholders should read sections 1,2 first and then features in section 4 and their business rules in section 5.5, at last they can also read Appendix C for the questions that havent been answered yet. Developers and Testers should read the full document, tests for each requirement in 6.1.
 
 ### 1.4 Product Scope
-Currently appointments can only be done during a short window period by phone in the morning or to pass by yourself. In that period alot of people call, more than what the line could handle, the reception team spends most of their day  booking calls, and some people who book appointments dont even show up which are just lost slots. ClinicBook is an online booking system that students and university employees can use themselves.
+Currently appointments can only be done during a short window period by phone in the morning or to pass by yourself. In that period a lot of people call, more than what the line could handle, the reception team spends most of their day  booking calls, and some people who book appointments dont even show up which are just lost slots. ClinicBook is an online booking system that students and university employees can use themselves.
  
 ClinicBook gives a solution to this problem by letting students and employees book the appointments online. This helps us achieve these 4 business goals (BG):
 - BG1: Receptionists spend less time on the phone booking calls.
@@ -126,29 +126,29 @@ Out of scope: medical records, prescriptions, billing and video consultations ar
 ### 2.1 Product Perspective
 Clinicbook is a new web-based booking system for the University Health Center (UHC), it provides basis medical care to enrolled students and employees of a university in Berlin.Adding the option to reserve appointments online.
 
-It doesn't replace MediDesk. The doctors still use MediDesk to keep the medical records and manage their calendars and schedule. The 2 systems exchange the booking data withing 60 seconds (BR-09), if a disagreement happen between the 2 databases they take the version in MediDesk (R14).
+It doesn't replace MediDesk. The doctors still use MediDesk to keep the medical records and manage their calendars and schedule. The two systems exchange booking data in both directions (F5, BR-09). When their availability differs, MediDesk's version is used (R14).
 
-Clinicbooks relies on 2 university systems: single sign on for login (R03); Students and employees must login with their university account, and the university mail server to send reminders (R04) and warnings if someone skipped appointments (R12).
+ClinicBook relies on 2 university systems: single sign on for login (R03); Students and employees must login with their university account, and the university mail server to send reminders (R04) and warnings if someone skipped appointments (R12).
  
 
 ### 2.2 Product Functions
 ClinicBook provides five features, mentioned in Section 4:
-- **F1 – Appointment Booking, Rescheduling and Canceling:** patients view available slots, they can aswell book, reschedule or cancel their appointments.
+- **F1 – Appointment Booking, Rescheduling and Canceling:** patients view available slots, they can as well book, reschedule or cancel their appointments.
 - **F2 – Appointment Reminders:** reminders gets sent to the patients before their appointments to either confirm or cancel the appointment.
-- **F3 – Role-Based Data Visibility:** each role can only see and acces the data it is allowed to.
+- **F3 – Role-Based Data Visibility:** each role can only see and access the data it is allowed to.
 - **F4 – No-Show and Late-Cancellation Handling:** missed appointments and late cancellations are recorded in the patients appointments history and handled by sending the patient a warning if he didnt show-up.
 - **F5 – MediDesk Synchronisation:** the appointments timings and availability are kept in sync between the ClinicBook and MediDesk.
 
 F1 is the core function. F2 sends emails or reminders to people before an appointment. F4 records an absence and warns the patient, F3 controls and restricts what each role can see and do in the other features, and F5 syncs the slots shown in F1 with MediDesk.
 
 ### 2.3 User Classes and Characteristics
-| **User class** | **Who** | **Frequency of use** | **Technical expertise** | **Privileges (BR-01, BR-02)** |
-| :--- | :--- | :--- | :--- | :--- |
-| Patient | About 15,000 students and 2,500 university employees (5.1) | Occasionally, a few times per semester; peaks on Monday mornings, in the first four weeks of the semester and in flu season (5.1) | Varies; general web users, many on smartphones | Book, reschedule and cancel own appointments; see own data only; see other slots only as free or taken |
-| Receptionist | The reception team, led by Ms. Jana Novak | Daily, all day | Trained staff, familiar with UHC booking procedures | Book, reschedule and cancel for any patient; mark arrivals; see all appointments and attendance history |
-| General physician | Including Dr. Samir Haddad | Daily | Familiar with MediDesk | See own appointments; reschedule or cancel own appointments; cannot book; no contact details or attendance history |
-| Nurse | The UHC nurse | Daily | Familiar with MediDesk | See the appointments of the paired physician(s); no actions |
-| Psychologist | Ms. Eva Lindgren (short-term student counselling) | Daily | Familiar with MediDesk | See own appointments, including counselling bookings; reschedule or cancel own appointments; cannot book |
+| **User class**    | **Who**                                                             | **Frequency of use**                                                                                                              | **Technical expertise**                             | **Privileges (BR-01, BR-02)**                                                                                      |
+| :---------------- | :------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------- |
+| Patient           | About 15,000 students and 2,500 university employees (assumed, 5.1) | Occasionally, a few times per semester; peaks on Monday mornings, in the first four weeks of the semester and in flu season (5.1) | Varies; general web users, many on smartphones      | Book, reschedule and cancel own appointments; see own data only; see other slots only as free or taken             |
+| Receptionist      | The reception team, led by Ms. Jana Novak                           | Daily, all day                                                                                                                    | Trained staff, familiar with UHC booking procedures | Book, reschedule and cancel for any patient; mark arrivals; see all appointments and attendance history            |
+| General physician | Including Dr. Samir Haddad                                          | Daily                                                                                                                             | Familiar with MediDesk                              | See own appointments; reschedule or cancel own appointments; cannot book; no contact details or attendance history |
+| Nurse             | The UHC nurse                                                       | Daily                                                                                                                             | Familiar with MediDesk                              | See the appointments of the paired physician(s); no actions                                                        |
+| Psychologist      | Ms. Eva Lindgren (short-term student counselling)                   | Daily                                                                                                                             | Familiar with MediDesk                              | See own appointments, including counselling bookings; reschedule or cancel own appointments; cannot book           |
  
 Patients and receptionists are the most important user classes, since BG1 and BG3 depend on patients booking by themselves instead of calling reception so the receptionists can focus on more important stuff.
 
@@ -170,10 +170,11 @@ Assumptions UHC still has to confirm:
 - booking rules and opening hours (BR-07)
 - no show and late cancellation rules (BR-03,BR-04,BR-06)
 - access rights are also assumed (BR-01,BR-02)
-- its not mentioned how the MediDesk data is kept synced with ClinicBook
+- MediDesk can be reached by ClinicBook for the exchange defined in BR-09. How MediDesk exposes its calendar is still open (TBD-04).
 - we also assumed that every patient has an active working university account
 - Receptionists must mark when patients arrives to avoid false warnings
-- The doctors or Clinicians keep their MediDesk calender updated.
+- The doctors or Clinicians keep their MediDesk calendar updated.
+- The planning volumes and peak periods in Section 5.1 are our assumptions, since the case leaves them open (TBD-10).
  
 Dependencies: ClinicBook depends on MediDesk for the clinicians' calendars and on University IT for the university login and reminders sent via mails.
 
@@ -182,28 +183,25 @@ Dependencies: ClinicBook depends on MediDesk for the clinicians' calendars and o
 ## 3. External Interface Requirements
 
 ### 3.1 User Interfaces
-* clinicbook shall provide a simple interface for patients and clinics staff
-* patients will be ale to login, view appointments, change appointments , cancel appointments and book appointments
-* clinic staff will be able to manage and view appointment schedules
-* the interface will work on any device including mobiles, tablets and computers.
+* ClinicBook offers an interface for patients, reception, and clinicians in German and English (4.1.1).
+ * Patients can log in, see available slots, and book, reschedule, and cancel their own appointments (R01–R03).
+ * Receptionists can book, reschedule, and cancel appointments for any patient and indicate their arrival. General physicians and the psychologist can see their own appointments and reschedule or cancel them, but they cannot book. Nurses can only see the appointments of their paired physicians (BR-01, BR-02).
+ * A user sees only those screens and information that his/her role permits him/her to see. All other requests are denied (R07).
+* The interface is usable both from desktop and mobile browsers (2.4).
 
 ### 3.2 Hardware Interfaces
-* internet access in needed for using the interface
-* the system doesn't require any special hardware
-* users will access clinicbook through a device with a web browser 
+* ClinicBook has no hardware interface. Users need a device with a web browser and an internet connection.
 
 ### 3.3 Software Interfaces
-* clinicbook will associate with medidesk, the system used by the clinic to manage doctor's calendars and appointments
-* clinicbook will exchange appointment and availability information with medidesk
-* clinicboook will send new changes and updates regarding bookings, cancellations, and appointments to medidesk
-* clinicbook won't exchange any medical records with medidesk
+* **MediDesk:** The practice management application used by UHC to manage schedules for its clinicians. ClinicBook sends and receives information regarding appointments and availability in both directions via this service using only the BR-09 data items. Medical records are not exchanged. Interface specifications: TBD-04.
+ * **University single sign-on:** ClinicBook directs the user to the University’s login page and receives the authenticated identity (R03). Attributes and protocol: TBD-11.
+ * **University mail server:** ClinicBook passes it reminders and no-show notifications for distribution to patient accounts at the university (R04, R12). Information exchange is limited to neutral data (BR-08, R09). Method of submission: TBD-11.
 
 ### 3.4 Communications Interfaces
-* communications between medidesk and clinicbook is through an internet access
-* the connection between medidesk and clinicbook will be secured
-* updates will be exchanged within 60 seconds under normal conditions
-* if communincaitoan fails , clinicbook shall retry the synchronization
-* if synchronization fails , clinicbook will display an error message to authorized staff
+* Users access ClinicBook via their web browser. The communication is encrypted in transit (R08).
+ * ClinicBook and the University Single Sign-On system exchange user login details at the time a user accesses ClinicBook or clicks on the Cancel link in a reminder (R03, R05).
+ * ClinicBook sends emails to the University email server (R04, R12).
+ * ClinicBook and MediDesk exchange data as defined in BR-09 (R13), encrypted in transit (R08). In case of failure, there will be a retry and reporting as specified in BR-09 and R15. Protocol and authentication: TBD-04.
 
 ---
 
@@ -240,7 +238,7 @@ Keeping availability current is F5, who sees what is F3, and the consequences of
 #### 4.1.3 Functional Requirements
 
 + **R01 \[FR]:** The system must provide the functionality for the user authorized under BR-02 to see available slots and make an appointment for the patient provided that the slot lies within the BR-07 opening hours and booking window and the booking stays within the BR-07 per-patient limits.
-+ **R02 \[FR]:** The system must provide the functionality for the user authorized under BR-02 to reschedule an appointment to another available slot of the same type within the BR-07 booking window, or to cancel it, until its start time. The released slot must be available for booking immediately. Whether the operation is a late cancellation or not is determined by F4 (R10).
++ **R02 \[FR]:** The system must provide the functionality for the user authorized under BR-02 to reschedule an appointment to another available slot of the same type within the BR-07 booking window, or to cancel it, until its start time. The released slot must be available for booking immediately. If a reschedule cannot be completed, the original appointment must remain unchanged. Whether the operation is a late cancellation or not is determined by F4 (R10).
 + **R03 \[C]:** All users of ClinicBook must go through the authentication procedure using University single sign-on. ClinicBook must not maintain any passwords of its own, and a person without an active University account must be refused access (reception and clinician accounts: TBD-03).
 
 ### 4.2 System Feature 2: Appointment Reminders
@@ -363,7 +361,7 @@ F1 is how the availability is presented for booking, F3 is who sees the availabi
 
 + **R13 \[FR]:** The system must propagate any change made to an appointment or availability in either system to the other within the BR-09 propagation time, propagating only the BR-09 data items.
 + **R14 \[FR]:** In case the availability in ClinicBook and MediDesk differ for a particular slot, the system must take the availability from MediDesk and change its data accordingly. If there is a booking in ClinicBook for that particular slot, the system must maintain the booking and inform reception about it.
-+ **R15 \[FR]:** In case of a failed synchronisation process, the system must retry as per BR-09, show an error message to reception after exhausting all retries, continue retrying until it succeeds, and then remove the error message and synchronise all pending changes in order.
++ **R15 \[FR]:** In case of failure in the synchronization process, the system must retry as specified in BR-09 and return an error to the reception when the retries have been exhausted. Upon resumption of the connection, the system must clear the error and perform the pending modifications as specified in BR-09.
 
 ---
 
@@ -419,7 +417,7 @@ This section adds no numbered requirements. It points to the ones that carry eac
 **Legend for BR-01 and BR-02**
 
 - **All:** Full visibility of, or permission to act on, the data item across all appointments.
-    _Patient exception (Appointment time and slot):_ For slots belonging to other users, patients see only binary availability (**free** or **taken**), with no patient, clinician, or appointment-type details exposed.
+    _Patient exception (Appointment time and slot):_ For slots belonging to other users, patients see only binary availability (free or taken), with no patient, clinician, or appointment-type details exposed.
 
 - **Own:** Access limited to appointments directly tied to the authenticated user's role:
 	- **Patient:** Appointments booked by or for that patient.
@@ -434,26 +432,28 @@ This section adds no numbered requirements. It points to the ones that carry eac
 - Receptionists can book on behalf of patients who phone or walk in.
 - Clinicians do not record visit outcomes because ClinicBook is strictly a booking system; clinical documentation stays in MediDesk.
 - Patients see only their own attendance history so they understand why a no-show warning was sent without exposing any other patient's data.
-- Physicians aswell as the psychologist can reschedule or cancel their own appointments (for example, when they are unavailable) but do not book, since booking stays with patients and reception.
+- Physicians as well as the psychologist can reschedule or cancel their own appointments (for example, when they are unavailable) but do not book, since booking stays with patients and reception.
 
 #### BR-03: No-Show Time Frame _(Used by: F4)_
 
-An appointment is classified as a no-show if a receptionist has not marked arrival within **20 minutes** after the scheduled slot start time.
+An appointment is classified as a no-show if a receptionist has not marked arrival within 20 minutes after the scheduled slot start time.
 
 #### BR-04: Late-Cancellation Time Frame _(Used by: F1, F4)_
 
-A patient-initiated cancellation or rescheduling made **3 hours or less** before the scheduled slot start time is classified as a late cancellation. This applies uniformly across all appointment types.
+A patient-initiated cancellation or rescheduling made 3 hours or less before the scheduled slot start time is classified as a late cancellation. This applies uniformly across all appointment types.
 
 #### BR-05: Attendance History Retention _(Used by: F3, F4)_
 
-| **Record Type**                                    | **Retention Rule**                                                                                                                      |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Late cancellations, arrival data, and warning logs | Deleted after **90 days (3 months)** from the appointment date                                                                          |
-| No-show records                                    | Deleted after **12 months** from the appointment date (active fallback rule; permanent retention pending DPO approval under **TBD-02**) |
+| **Record Type**                                    | **Retention Rule**                                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Late cancellations, arrival data, and warning logs | Deleted after 90 days (3 months) from the appointment date                                                                      |
+| No-show records                                    | Deleted after 12 months from the appointment date (active fallback rule; permanent retention pending DPO approval under TBD-02) |
 
 #### BR-06: No-Show Correction Time Frame _(Used by: F4)_
 
-A receptionist may mark arrival for an appointment already recorded as a no-show until **23:59 on the calendar day of the appointment** (the correction time frame). Any attempt at or after **00:00 on the following calendar day** is after the correction time frame and is declined.
+A receptionist may mark arrival for an appointment already recorded as a no-show until 23:59 on the calendar day of the appointment (the correction time frame). Any attempt at or after 00:00 on the following calendar day is after the correction time frame and is declined.
+
+**Rationale:** the cut-off time is the end of the day to make the policy clear-cut and not require any further processing on the following day. The reception operates during working hours; hence, in practice, it will be corrected on the same day.
 
 #### BR-07: Booking Rules _(Used by: F1, F5)_
 
@@ -479,36 +479,50 @@ Outgoing reminders, confirmation pages and warnings contain only: date, time, UH
 | Data items that cross   | Slot date, time and duration, appointment type, assigned clinician, booking status, booking number, patient identity (name, university ID) (TBD-05) |
 | Data that never crosses | Patient contact details, attendance status, no-show and late-cancellation history                                                                   |
 | Conflict winner         | MediDesk, for availability                                                                                                                          |
-| Retry                   | Every 1 minute; the error is shown to reception after 3 failed retries                                                                              |
+| Retry                   | Every 1 minute, without a limit, the error is shown to reception after 3 failed retries                                                             |
+| Recovery                | Pending changes are applied in the order they occurred; the error is cleared once an exchange succeeds                                              |
 
 ---
 
 ## 6. Other Requirements
-<!-- Capture any remaining requirements (e.g., data migration, localization, legal, reuse) or custom sections. -->
+
+These are issues which are not covered in Sections 3 to 5. This section does not add any additional requirements. The traceability for each of the points is in Section 6.1.
+
+- **Language:** ClinicBook is available in German and English. Language chosen by the patient is relevant for the whole interface and for all emails sent to the patient (4.1.1, R04).
+- **Time zone:** times are given in UHC's local time (Berlin). *(This is our proposal, because the case does not give any information on this.)*
+- **Legal:** ClinicBook processes personal health data of identifiable individuals. GDPR and university's privacy policy are expected to be applicable (TBD-09).
+- **Retention:** attendance records are purged based on BR-05 (TBD-02), and attendance history is never forwarded to MediDesk (BR-09).
+- **Data stored:** ClinicBook stores booking information only, hence no clinical notes or diagnoses are stored (2.7). The privacy notice states what data is stored, by whom, and for how long (2.6).
+- **Re-use:** ClinicBook reuses the University single sign-on (R03) and the University mail server (R04, R12); therefore, there is no need to purchase any other login and SMS service (2.5).
+- **Data migration:** there is no previous version of ClinicBook; hence no migration from any such version is required. How appointments in MediDesk at go-live are moved to ClinicBook is addressed in TBD-04.
+- **Budget & Deadline:** budget and deadline remain to be confirmed (TBD-08).
+
 ### 6.1 Requirements Traceability Matrix
 
 This table maps every requirement to its feature, class, case description source, prototype functionality and verification test. It defines no new requirements. 
 
-| ID      | Class | Feature | Case Trace                                                                                                                                                   | Prototype Trace                                                       | Verification Test                                                                                                                                                                                                                                                                                                                              |
-| :------ | :---- | :------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **R01** | FR    | F1      | In Scope ("Booking ... appointments", "Viewing available appointment slots"); BG1, BG3                                                                       | `P-Book`, `P-Slots`, `P-Confirm`                                      | Making an appointment for counseling in 27 days' time is okay. Making an appointment for a general consultation in 15 days' time or in 30 minutes' time is not allowed. A third future appointment or a second future counseling appointment is also not allowed. A receptionist making an appointment for a patient is okay.                  |
-| **R02** | FR    | F1      | In Scope ("changing, and canceling appointments"); BG1, BG3                                                                                                  | `P-MyAppointments`, `P-Reschedule`, `P-CancelConfirm`                 | Cancelling 1 minute before the start time succeeds and the slot becomes available instantly. Cancelling after the start time is not allowed. Rescheduling a nurse appointment can give nurse appointments only. A patient rescheduling 2 hours before the start succeeds (F4 marks it as late, R10).                                           |
-| **R03** | C     | F1      | Known Constraint ("Patients must log in using their existing university account"); University IT                                                             | `P-Login`                                                             | Redirecting to University SSO from ClinicBook. Deactivated test user account is rejected. There is no ClinicBook login form or password box for any user. Reception and Clinician user accounts: TBD-03.                                                                                                                                       |
-| **R04** | FR    | F2      | In Scope ("Sending appointment reminders"); BG2                                                                                                              | `P-ReminderEmail`                                                     | An appointment scheduled 5 days ahead will send out two emails (48 h and 3 h). An appointment scheduled 24 hours ahead will send out only one email (3 h). A rescheduled appointment will cancel both scheduled emails and will schedule two new ones. An English-speaking patient will receive English emails.                                |
-| **R05** | FR    | F2      | In Scope ("Sending appointment reminders"); BG2                                                                                                              | `P-ReminderEmail`, `P-Confirmed`                                      | Clicking Confirm accepts the booking without logging in and displays only the neutral fields (BR-08 / 4.2.1). Clicking on the same link does not do anything. Clicking after the start time is denied. Clicking on Cancel without logging in opens the login screen, followed by the R02 cancel screen.                                        |
-| **R06** | NFR   | F2      | BG2 (a late reminder cannot prevent a missed appointment)                                                                                                    | `P-SendLog` (simulated mail log with scheduled and actual send times) | Compare scheduled vs actual dispatching time in one month period or during 1,000 reminders load test. The test fails if less than 99% of the emails were dispatched to the University mail server in 10 minutes.                                                                                                                               |
-| **R07** | FR    | F3      | BG4; Left Open ("Which data each user group may see"); In Scope ("Reception and clinician views of the schedule"); DPO, Reception, Clinicians, Student Union | `P-RoleSwitcher`, `P-Schedule`, `P-AccessDenied`                      | A role change highlights the areas accessible by BR-01 (the general physician can see no sign of counseling booking; the patient can see the slots of other users only as occupied or free; a nurse can see only the slots of the paired physicians). An operation not allowed by BR-02 (nurse arrival marking) is denied.                     |
-| **R08** | NFR   | F3      | BG4; Known Constraint ("health-related data about identifiable people"); DPO, University IT                                                                  | `P-EncryptionStatus` (back-end / configuration view)                  | Check network traffic and booking record storage against the University IT cryptographic standard (TBD-01). Failure if any patient identifier, contact information, appointment type, clinician, or no-show information is stored or communicated in the clear.                                                                                |
-| **R09** | FR    | F3      | BG4; Known Constraint (sensitive counselling bookings); DPO, Psychologist, Student Union                                                                     | `P-ReminderEmail`, `P-Confirmed`, `P-WarningEmail`                    | Fire a reminder for counselling (R04), a confirmation form (R05) and a no-show warning (R12). It fails if there is any indication of patient’s identification, contact information, appointment category, doctor or history of no-show in any of these. Counselling appointment triggers the same alert as a general one.                      |
-| **R10** | FR    | F4      | BG2; Left Open ("How no-shows are handled", "Booking and cancellation rules")                                                                                | `P-SimulateTime`, `P-MyAppointments`, `P-Schedule`                    | If the clock is advanced by 21 minutes from the start time without any indication of arrival, it is recorded as a no-show; if the patient arrives at 19 minutes, there will be no record. If the patient cancels 3 hours before the start time, it will be recorded as late, but if canceled 3 hours 1 minute before, there will be no record. |
-| **R11** | FR    | F4      | BG2; Left Open ("How no-shows are handled"); Receptionist and Student Union fairness concerns                                                                | `P-MarkArrival`, `P-MyHistory`                                        | The receptionist will register a no-show at 23:59 on the appointment date: the no-show will be canceled, the appointment will be marked as arrived, and any warning that was issued will still be active. If this is done at 00:00 on the next day, it will be declined because it has expired. (R07)                                          |
-| **R12** | FR    | F4      | BG2; BG4; Left Open ("How no-shows are handled")                                                                                                             | `P-WarningEmail`                                                      | A no-show will receive an email warning with just the neutral fields. A late cancellation will not receive any warning at all.                                                                                                                                                                                                                 |
-| **R13** | FR    | F5      | Scope Hints ("ClinicBook to work with MediDesk"); Left Open ("How ClinicBook and MediDesk exchange data"); BG1, BG3                                          | `P-Sync`                                                              | A booking in ClinicBook will reflect in MediDesk in 60 seconds. A change in the calendar in MediDesk will reflect in ClinicBook in 60 seconds. Check the transferred messages; only BR-09 data items are present, and there is no contact and attendance information.                                                                          |
-| **R14** | FR    | F5      | Context (MediDesk is where clinicians "manage their calendars"); Left Open ("How ClinicBook and MediDesk exchange data")                                     | `P-Conflict`                                                          | Availability is set to be different for the same time slot in both systems: ClinicBook uses the availability of MediDesk. Block the time slot in MediDesk that is booked in ClinicBook: booking remains, notification is made to reception (TBD-06).                                                                                           |
-| **R15** | FR    | F5      | Left Open ("How ClinicBook and MediDesk exchange data")                                                                                                      | `P-SyncError`                                                         | Disconnect MediDesk and make an appointment change: ClinicBook tries every minute and displays an error message to the receptionist after 3 failed attempts. It continues trying. Connect the system again: the error disappears, and the pending changes are synchronized in order.                                                           |
+| ID      | Class | Feature | Case Trace                                                                                                                                                   | Prototype Trace                                                       | Verification Test                                                                                                                                                                                                                                                                                                                                                 |
+| :------ | :---- | :------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **R01** | FR    | F1      | In Scope ("Booking ... appointments", "Viewing available appointment slots"); BG1, BG3                                                                       | `P-Book`, `P-Slots`, `P-Confirm`                                      | Making an appointment for counselling in 27 days' time is okay. Making an appointment for a general consultation in 15 days' time or in 30 minutes' time is not allowed. A third future appointment or a second future counselling appointment is also not allowed. A receptionist making an appointment for a patient is okay. A nurse booking is refused (R07). |
+| **R02** | FR    | F1      | In Scope ("changing, and canceling appointments"); BG1, BG3                                                                                                  | `P-MyAppointments`, `P-Reschedule`, `P-CancelConfirm`                 | Cancelling 1 minute before the start time succeeds and the slot becomes available instantly. Cancelling after the start time is not allowed. Rescheduling a nurse appointment can give nurse appointments only. A patient rescheduling 2 hours before the start succeeds (F4 marks it as late, R10).                                                              |
+| **R03** | C     | F1      | Known Constraint ("Patients must log in using their existing university account"); University IT                                                             | `P-Login`                                                             | Opening ClinicBook redirects to the University SSO page. Deactivated test user account is rejected. There is no ClinicBook login form or password box for any user. Reception and Clinician user accounts: TBD-03.                                                                                                                                                |
+| **R04** | FR    | F2      | In Scope ("Sending appointment reminders"); BG2                                                                                                              | `P-ReminderEmail`                                                     | An appointment scheduled 5 days ahead will send out two emails (48 h and 3 h). An appointment scheduled 24 hours ahead will send out only one email (3 h). A rescheduled appointment will cancel both scheduled emails and will schedule two new ones. An English-speaking patient will receive English emails.                                                   |
+| **R05** | FR    | F2      | In Scope ("Sending appointment reminders"); BG2                                                                                                              | `P-ReminderEmail`, `P-Confirmed`                                      | Clicking Confirm confirms the appointment without login and shows only the neutral fields (BR-08). Clicking on the same link does not do anything. Clicking after the start time is denied. Clicking on Cancel without logging in opens the login screen, followed by the R02 cancel screen.                                                                      |
+| **R06** | NFR   | F2      | BG2 (a late reminder cannot prevent a missed appointment)                                                                                                    | `P-SendLog` (simulated mail log with scheduled and actual send times) | Compare scheduled vs actual dispatching time in one month period or during 1,000 reminders load test. The test fails if less than 99% of the emails were dispatched to the University mail server in 10 minutes.                                                                                                                                                  |
+| **R07** | FR    | F3      | BG4; Left Open ("Which data each user group may see"); In Scope ("Reception and clinician views of the schedule"); DPO, Reception, Clinicians, Student Union | `P-RoleSwitcher`, `P-Schedule`, `P-AccessDenied`                      | A role change highlights the areas accessible by BR-01 (the general physician can see no sign of counselling booking; the patient can see the slots of other users only as occupied or free; a nurse can see only the slots of the paired physicians). An operation not allowed by BR-02 (nurse arrival marking) is denied.                                       |
+| **R08** | NFR   | F3      | BG4; Known Constraint ("health-related data about identifiable people"); DPO, University IT                                                                  | `P-EncryptionStatus` (back-end / configuration view)                  | Check network traffic and booking record storage against the University IT cryptographic standard (TBD-01). Failure if any patient identifier, contact information, appointment type, clinician, or no-show information is stored or communicated in the clear.                                                                                                   |
+| **R09** | FR    | F3      | BG4; Known Constraint (sensitive counselling bookings); DPO, Psychologist, Student Union                                                                     | `P-ReminderEmail`, `P-Confirmed`, `P-WarningEmail`                    | Fire a reminder for counselling (R04), a confirmation form (R05) and a no-show warning (R12). It fails if there is any indication of patient’s identification, contact information, appointment category, doctor or history of no-show in any of these. Counselling appointment triggers the same alert as a general one.                                         |
+| **R10** | FR    | F4      | BG2; Left Open ("How no-shows are handled", "Booking and cancellation rules")                                                                                | `P-SimulateTime`, `P-MyAppointments`, `P-Schedule`                    | If the clock is advanced by 21 minutes from the start time without any indication of arrival, it is recorded as a no-show; if the patient arrives at 19 minutes, there will be no record. If the patient cancels 3 hours before the start time, it will be recorded as late, but if canceled 3 hours 1 minute before, there will be no record.                    |
+| **R11** | FR    | F4      | BG2; Left Open ("How no-shows are handled"); Receptionist and Student Union fairness concerns                                                                | `P-MarkArrival`, `P-MyHistory`                                        | The receptionist will register a no-show at 23:59 on the appointment date: the no-show will be canceled, the appointment will be marked as arrived, and any warning that was issued will still be active. If this is done at 00:00 on the next day, it will be declined because it has expired. (R07)                                                             |
+| **R12** | FR    | F4      | BG2; BG4; Left Open ("How no-shows are handled")                                                                                                             | `P-WarningEmail`                                                      | A no-show will receive an email warning with just the neutral fields. A late cancellation will not receive any warning at all.                                                                                                                                                                                                                                    |
+| **R13** | FR    | F5      | Scope Hints ("ClinicBook to work with MediDesk"); Left Open ("How ClinicBook and MediDesk exchange data"); BG1, BG3                                          | `P-Sync`                                                              | A booking in ClinicBook appears in MediDesk within the BR-09 propagation time, and a calendar change in MediDesk appears in ClinicBook within the same time.                                                                                                                                                                                                      |
+| **R14** | FR    | F5      | Context (MediDesk is where clinicians "manage their calendars"); Left Open ("How ClinicBook and MediDesk exchange data")                                     | `P-Conflict`                                                          | Availability is set to be different for the same time slot in both systems: ClinicBook uses the availability of MediDesk. Block the time slot in MediDesk that is booked in ClinicBook: booking remains, notification is made to reception (TBD-06).                                                                                                              |
+| **R15** | FR    | F5      | Left Open ("How ClinicBook and MediDesk exchange data")                                                                                                      | `P-SyncError`                                                         | ClinicBook retries as defined in BR-09 and displays an error to the receptionist once the retries are used up.                                                                                                                                                                                                                                                    |
 
 **Coverage check:** 15 requirements, 5 features, 12 FR, 2 NFR, 1 C. Each requirement appears once.
 
+A reschedule to a slot taken at the same moment fails and the original appointment is kept.
+ 
 ---
 
 ## Appendix A: Glossary
@@ -574,19 +588,23 @@ Shows the states an appointment passes through. Time frames come from the Busine
 ![Appointment State Diagram](images/appointment-state-diagram.png)
 
 - A cancellation or reschedule by a patient within the BR-04 time frame is also recorded as a late cancellation (R10). It is a record in the attendance history, not a state.
-- Every state change to or from a booked slot is sent to MediDesk (R13).
+- Booking, rescheduling and cancelling are sent to MediDesk (R13). Arrival and no-show states stay in ClinicBook (BR-09).
 - Reminders (R04) are sent while the appointment is Booked or Confirmed, and withdrawn on Cancelled and on reschedule.
 
 
 ---
 
 ## Appendix C: To Be Determined List
-| **ID**     | **Description**                                                                                                                                             | **Owner**                          | **Referenced By**                            |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------- |
-| **TBD-01** | Confirm University IT's approved cryptographic baseline for encrypting booking records in transit and at rest.                                              | Mr. Felix Wagner (University IT)   | R08, Section 2.7, Section 5.3                |
-| **TBD-02** | Confirm whether identifiable no-show records may be retained permanently or must be deleted under the 12-month fallback rule.                               | Mr. Tobias Brandt (University DPO) | BR-05, Section 2.7, Section 5.3              |
-| **TBD-03** | Confirm that reception and clinician staff also have University accounts usable for single sign-on. The case states the login constraint only for patients. | Mr. Felix Wagner (University IT)   | R03, Section 2.7                             |
-| **TBD-04** | Confirm how MediDesk exposes its calendar (interface type, protocol, authentication) and whether it can push changes or must be polled.                     | Mr. Felix Wagner (University IT)   | BR-09, Section 2.7, Section 3.3, Section 3.4 |
-| **TBD-05** | Confirm that patient identity (name, university ID) may be sent to MediDesk so clinicians see who is booked.                                                | Mr. Tobias Brandt (University DPO) | BR-09, R13, Section 5.3                      |
-| **TBD-06** | Confirm what happens when MediDesk blocks a slot that already holds a ClinicBook booking (the rule in R14 is a proposal).                                   | Dr. Miriam Kessler (Head of UHC)   | R14, Section 2.7                             |
-
+| **ID**     | **Description**                                                                                                                                                                                            | **Owner**                          | **Referenced By**                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------- |
+| **TBD-01** | Verify that the cryptography baseline for encryption of booking records in motion and at rest is approved by University IT.                                                                                | Mr. Felix Wagner (University IT)   | R08, Section 2.7, Section 5.3                           |
+| **TBD-02** | Verify whether no-show records with identifiable information may be kept forever or need to be deleted after 12 months according to the fallback policy.                                                   | Mr. Tobias Brandt (University DPO) | BR-05, Section 2.7, Section 6                           |
+| **TBD-03** | Verify that the reception and clinician staff members have accounts at the University for single sign-on. The scenario mentions login requirements only for patients.                                      | Mr. Felix Wagner (University IT)   | R03, Section 2.7                                        |
+| **TBD-04** | Verify how MediDesk communicates its calendar (type of interface, protocol, authentication), whether it can push updates or needs polling, and how the existing appointments get imported into ClinicBook. | Mr. Felix Wagner (University IT)   | BR-09, Section 2.7, Section 3.3, Section 3.4, Section 6 |
+| **TBD-05** | Verify what can be provided to MediDesk for each booking (identifiable information about the patient, type of appointment, assigned clinician), especially for counselling appointments.                   | Mr. Tobias Brandt (University DPO) | BR-01, BR-09, Section 2.7                               |
+| **TBD-06** | Confirm what occurs when MediDesk blocks a slot that has been booked by ClinicBook (this is the rule in R14, which is only a suggestion).                                                                  | Dr. Miriam Kessler (Head of UHC)   | R14, Section 2.7                                        |
+| **TBD-07** | Confirm the supported browsers and the hosting environment for ClinicBook.                                                                                                                                 | Mr. Felix Wagner (University IT)   | Section 2.4                                             |
+| **TBD-08** | Confirm the budget and deadline amounts for this project (these are not specified in the case).                                                                                                            | Dr. Miriam Kessler (Head of UHC)   | Section 2.5, Section 6                                  |
+| **TBD-09** | Confirm the relevant data protection legislation and the privacy policy of the university that applies to ClinicBook (the GDPR is expected).                                                               | Mr. Tobias Brandt (University DPO) | Section 5.3, Section 6                                  |
+| **TBD-10** | Confirm patient volume requirements, busy times, and acceptable response time requirements.                                                                                                                | Dr. Miriam Kessler (Head of UHC)   | Section 2.7, Section 5.1                                |
+| **TBD-11** | Confirm the single sign-on protocol and its attributes (for example, how user roles are determined) and how ClinicBook sends emails to the University mail server.                                         | Mr. Felix Wagner (University IT)   | Section 2.7, Section 3.3, Section 3.4                   |
