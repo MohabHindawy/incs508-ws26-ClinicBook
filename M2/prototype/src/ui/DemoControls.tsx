@@ -1,7 +1,7 @@
 // Everything here is for demonstrating and grading. None of it is part of ClinicBook.
 import { useState } from 'react'
 import {
-  ChevronDown, ChevronLeft, ChevronRight, CirclePlay, Clock, FastForward, KeyRound, Lock, Mail, RotateCcw, Send,
+  ChevronDown, ChevronLeft, ChevronRight, CirclePlay, Clock, FastForward, Hourglass, KeyRound, Lock, Mail, RotateCcw, Send,
   Server, Wrench, X,
 } from 'lucide-react'
 import { advance, nextEventAt } from '../domain/clock.ts'
@@ -14,7 +14,7 @@ import type { Page } from './context.tsx'
 import { FEATURES, SCENARIOS } from './scenarios.ts'
 
 const TOOL_ICONS: Partial<Record<Page, typeof Mail>> = {
-  mail: Mail, medidesk: Server, sendlog: Send, roles: KeyRound, encryption: Lock,
+  mail: Mail, medidesk: Server, release: Hourglass, sendlog: Send, roles: KeyRound, encryption: Lock,
 }
 
 export function DemoBar({ scenarioId, onScenario, onReset }: {
@@ -61,7 +61,7 @@ export function DemoBar({ scenarioId, onScenario, onReset }: {
       <div className="demo-group" data-screen="P-SimulateTime">
         <span className="group-label"><Clock size={13} />Demo clock</span>
         <div className="row">
-          <span className="now" title="Simulated time (P-SimulateTime, R10)">
+          <span className="now" title="Simulated time (P-SimulateTime, R21)">
             <b data-testid="clock">{formatDate(state.now, 'en').replace(/ \d{4}$/, '')}, {formatTime(state.now)}</b>
           </span>
           <button onClick={() => move(state.now + MINUTE)}>+1 min</button>

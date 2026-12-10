@@ -1,12 +1,13 @@
 // Acceptance tests taken from the "Verification Test" column of SRS section 6.
 import { describe, expect, it } from 'vitest'
-import { canDo, slotView, visibleAppointments, visibleHistory } from './access.ts'
-import { book, cancel, markArrival, reschedule, signIn } from './booking.ts'
+import { canDo, slotView, visibleAppointments } from './access.ts'
+import { book, cancel, reschedule, signIn } from './booking.ts'
 import { advance } from './clock.ts'
 import { confirmAttendance, deliveryCompliance, loadTest, openCancelLink, setMailDegraded } from './messages.ts'
 import { createState, DAY, HOUR, MINUTE, userById, type ApptType, type Result, type State } from './model.ts'
 import { introduceMismatch, mdBlock, mdCancelAppointment, mdMoveAppointment, runSyncCheck, setConnected } from './sync.ts'
 import { decryptRecord, encryptRecord, newKey } from './vault.ts'
+import { joinWaitlist } from './waitlist.ts'
 
 // Monday 7 December 2026, 09:00 local time.
 const NOW = new Date(2026, 11, 7, 9, 0).getTime()
@@ -123,7 +124,7 @@ describe('R03 university single sign-on', () => {
 })
 
 describe('R04 reminders 48 h and 3 h before', () => {
-  const sentFor = (s: State) => s.emails.filter((e) => e.kind !== 'warning').map((e) => e.kind)
+  const sentFor = (s: State) => s.emails.map((e) => e.kind)
 
   it('sends two e-mails for an appointment 5 days ahead', () => {
     const s = createState(NOW)
@@ -245,14 +246,6 @@ describe('R07 BR-01 visibility and BR-02 actions', () => {
     expect(rows.map((r) => r.id)).toEqual([general.id])
     expect(rows[0]).not.toHaveProperty('patientContact')
     expect(rows[0]).not.toHaveProperty('counselling')
-    expect(visibleHistory(s, 'haddad')).toEqual([])
-  })
-
-  it('never sends no-show status to a clinician, but sends it to reception', () => {
-    const { s, general } = seeded()
-    advance(s, general.start + HOUR)
-    expect(visibleAppointments(s, 'haddad')[0].status).toBe('scheduled')
-    expect(visibleAppointments(s, 'novak')[0].status).toBe('no-show')
   })
 
   it('shows the nurse their own nurse appointments and the paired physician', () => {
@@ -282,9 +275,9 @@ describe('R07 BR-01 visibility and BR-02 actions', () => {
     }
   })
 
-  it('denies nurse arrival marking, physician booking and acting on another patient', () => {
+  it('denies nurse waitlist entries, physician booking and acting on another patient', () => {
     const { s, general, other } = seeded()
-    expect(code(markArrival(s, 'becker', general.id))).toBe('ACCESS_DENIED')
+    expect(code(joinWaitlist(s, 'becker', { patientId: 'lena', type: 'general', from: on(8, 0), to: on(8, 0) }))).toBe('ACCESS_DENIED')
     expect(code(request(s, 'general', on(9, 10), 'lena', 'haddad'))).toBe('ACCESS_DENIED')
     expect(code(cancel(s, 'lena', other.id))).toBe('ACCESS_DENIED')
     expect(s.denials).toHaveLength(3)
@@ -323,13 +316,13 @@ describe('R09 neutral messages and pages', () => {
   ]
   const clean = (text: string) => forbidden.forEach((word) => expect(text).not.toContain(word))
 
-  it('keeps counselling reminders, confirmation and warning free of identifying data', () => {
+  it('keeps counselling reminders and the confirmation page free of identifying data', () => {
     const s = createState(NOW)
     must(request(s, 'counselling', on(11, 10, 10)))
     advance(s, on(9, 11))
     const page = must(confirmAttendance(s, s.emails[0].confirmToken!, 'de'))
     advance(s, on(11, 11))
-    expect(s.emails.map((e) => e.kind)).toEqual(['reminder-48h', 'reminder-3h', 'warning'])
+    expect(s.emails.map((e) => e.kind)).toEqual(['reminder-48h', 'reminder-3h'])
     for (const mail of s.emails) clean(`${mail.subject}\n${mail.body}`)
     clean(JSON.stringify(page))
   })
@@ -345,115 +338,6 @@ describe('R09 neutral messages and pages', () => {
   })
 })
 
-describe('R10 no-show and late cancellation records', () => {
-  function today() {
-    const s = createState(NOW)
-    const appt = must(request(s, 'general', on(8, 10)))
-    return { s, appt }
-  }
-
-  it('records a no-show 21 minutes after the start without arrival', () => {
-    const { s, appt } = today()
-    advance(s, appt.start + 21 * MINUTE)
-    expect(s.history.map((h) => h.kind)).toEqual(['no-show'])
-    expect(s.appointments[0].status).toBe('no-show')
-  })
-
-  it('records nothing when arrival is marked at 19 minutes', () => {
-    const { s, appt } = today()
-    advance(s, appt.start + 19 * MINUTE)
-    must(markArrival(s, 'novak', appt.id))
-    advance(s, appt.start + HOUR)
-    expect(s.history).toHaveLength(0)
-  })
-
-  it('records a late cancellation at exactly 3 hours before', () => {
-    const { s, appt } = today()
-    advance(s, appt.start - 3 * HOUR)
-    must(cancel(s, 'lena', appt.id))
-    expect(s.history.map((h) => h.kind)).toEqual(['late-cancellation'])
-  })
-
-  it('records nothing at 3 hours 1 minute before', () => {
-    const { s, appt } = today()
-    advance(s, appt.start - 3 * HOUR - MINUTE)
-    must(cancel(s, 'lena', appt.id))
-    expect(s.history).toHaveLength(0)
-  })
-
-  it('never records staff cancellations or reschedulings as late', () => {
-    const { s, appt } = today()
-    advance(s, appt.start - HOUR)
-    must(cancel(s, 'novak', appt.id))
-    expect(s.history).toHaveLength(0)
-  })
-})
-
-describe('R11 no-show correction until 23:59 the same day', () => {
-  function noShow() {
-    const s = createState(NOW)
-    const appt = must(request(s, 'general', on(8, 10)))
-    advance(s, appt.start + 30 * MINUTE)
-    return { s, appt }
-  }
-
-  it('removes the no-show at 23:59 and keeps the warning', () => {
-    const { s, appt } = noShow()
-    advance(s, on(8, 23, 59))
-    must(markArrival(s, 'novak', appt.id))
-    expect(s.history).toHaveLength(0)
-    expect(s.appointments[0].status).toBe('arrived')
-    expect(s.emails.filter((e) => e.kind === 'warning')).toHaveLength(1)
-  })
-
-  it('refuses at 00:00 the next day', () => {
-    const { s, appt } = noShow()
-    advance(s, on(9, 0, 0))
-    expect(code(markArrival(s, 'novak', appt.id))).toBe('CORRECTION_EXPIRED')
-    expect(s.history).toHaveLength(1)
-  })
-
-  it('refuses arrival marking before the appointment day', () => {
-    const s = createState(NOW)
-    const appt = must(request(s, 'general', on(10, 10)))
-    expect(code(markArrival(s, 'novak', appt.id))).toBe('NOT_TODAY')
-  })
-})
-
-describe('R12 warning e-mail', () => {
-  it('sends one warning for a no-show', () => {
-    const s = createState(NOW)
-    const appt = must(request(s, 'general', on(8, 10)))
-    advance(s, appt.start + DAY)
-    const warnings = s.emails.filter((e) => e.kind === 'warning')
-    expect(warnings).toHaveLength(1)
-    expect(warnings[0].body).toContain(appt.bookingNo)
-  })
-
-  it('sends no warning for a late cancellation', () => {
-    const s = createState(NOW)
-    const appt = must(request(s, 'general', on(8, 10)))
-    advance(s, appt.start - HOUR)
-    must(cancel(s, 'lena', appt.id))
-    advance(s, appt.start + DAY)
-    expect(s.emails.filter((e) => e.kind === 'warning')).toHaveLength(0)
-  })
-})
-
-describe('BR-05 retention', () => {
-  it('deletes late cancellations after 90 days and no-shows after 12 months', () => {
-    const s = createState(NOW)
-    const missed = must(request(s, 'general', on(8, 10)))
-    const late = must(request(s, 'nurse', on(8, 12)))
-    advance(s, late.start - HOUR)
-    must(cancel(s, 'lena', late.id))
-    advance(s, missed.start + 91 * DAY)
-    expect(s.history.map((h) => h.kind)).toEqual(['no-show'])
-    advance(s, missed.start + 367 * DAY)
-    expect(s.history).toHaveLength(0)
-  })
-})
-
 describe('R13 propagation within 60 seconds with BR-09 data only', () => {
   it('copies a ClinicBook booking to MediDesk within 60 seconds', () => {
     const s = createState(NOW)
@@ -463,7 +347,7 @@ describe('R13 propagation within 60 seconds with BR-09 data only', () => {
     expect(Object.keys(s.wire[0].data).sort()).toEqual([
       'appointmentType', 'bookingNo', 'clinician', 'date', 'durationMin', 'patientName', 'status', 'time', 'universityId',
     ])
-    expect(JSON.stringify(s.wire)).not.toMatch(/@|\+49|no-show|arrived|late/)
+    expect(JSON.stringify(s.wire)).not.toMatch(/@|\+49|waitlist/)
   })
 
   it('copies a MediDesk calendar change to ClinicBook within 60 seconds', () => {
@@ -473,22 +357,39 @@ describe('R13 propagation within 60 seconds with BR-09 data only', () => {
     expect(s.blocks).toHaveLength(1)
   })
 
-  it('applies a MediDesk cancellation without marking it late', () => {
+  it('applies a MediDesk cancellation and withdraws the reminders', () => {
     const s = createState(NOW)
     const appt = must(request(s, 'general', on(8, 10)))
     advance(s, appt.start - HOUR)
     mdCancelAppointment(s, appt.id)
     advance(s, s.now + MINUTE)
     expect(s.appointments[0].status).toBe('cancelled')
-    expect(s.history).toHaveLength(0)
     expect(s.reminders.filter((r) => r.status === 'pending')).toHaveLength(0)
   })
 
-  it('does not send arrival or no-show status to MediDesk', () => {
+  it('sends the booking status "confirmed" once the patient confirms', () => {
     const s = createState(NOW)
-    const appt = must(request(s, 'general', on(8, 10)))
-    advance(s, appt.start + HOUR)
-    expect(s.wire).toHaveLength(1)
+    const appt = must(request(s, 'general', on(11, 10)))
+    advance(s, on(9, 10, 30))
+    must(confirmAttendance(s, s.emails[0].confirmToken!, 'en'))
+    advance(s, s.now + MINUTE)
+    expect(s.wire.at(-1)?.data.status).toBe('confirmed')
+    expect(s.mdEntries.find((e) => e.id === appt.id)?.status).toBe('confirmed')
+    expect(s.alerts).toHaveLength(0)
+  })
+
+  it('does not report a conflict when a confirmation meets a MediDesk move', () => {
+    const s = createState(NOW)
+    const appt = must(request(s, 'general', on(11, 10), 'lena', 'lena', 'weber'))
+    advance(s, on(9, 10, 30))
+    setConnected(s, false)
+    must(mdMoveAppointment(s, appt.id, on(11, 11)))
+    must(confirmAttendance(s, s.emails[0].confirmToken!, 'en'))
+    setConnected(s, true)
+    advance(s, s.now + 2 * MINUTE)
+    expect(s.appointments[0].start).toBe(on(11, 11))
+    expect(s.mdEntries.find((e) => e.id === appt.id)?.start).toBe(on(11, 11))
+    expect(s.alerts).toHaveLength(0)
   })
 })
 
@@ -501,7 +402,7 @@ describe('R14 MediDesk wins', () => {
     expect(s.blocks).toHaveLength(0)
   })
 
-  it('keeps a booked appointment and alerts reception when MediDesk blocks its slot', () => {
+  it('R26: keeps a booked appointment and alerts reception when MediDesk blocks its slot', () => {
     const s = createState(NOW)
     const appt = must(request(s, 'general', on(8, 10)))
     advance(s, NOW + MINUTE)
@@ -513,7 +414,7 @@ describe('R14 MediDesk wins', () => {
   })
 })
 
-describe('R15 retry, error and ordered replay', () => {
+describe('R15 and R27 retry, error and ordered replay', () => {
   it('shows the error after 3 failed retries, keeps retrying, then replays in order', () => {
     const s = createState(NOW)
     setConnected(s, false)
@@ -598,34 +499,9 @@ describe('F5 both systems changed before synchronising', () => {
     mdBlock(s, 'weber', on(8, 12), 60)
     expect(code(mdMoveAppointment(s, appt.id, on(8, 12)))).toBe('SLOT_TAKEN')
   })
-
-  it('applies an earlier MediDesk cancellation even after ClinicBook recorded a no-show', () => {
-    const { s, appt } = outage()
-    mdCancelAppointment(s, appt.id)
-    advance(s, appt.start + 30 * MINUTE)
-    reconnect(s)
-    expect(sameInBoth(s, appt.id).status).toBe('cancelled')
-    expect(s.history).toHaveLength(0)
-    expect(s.alerts).toHaveLength(1)
-  })
 })
 
 describe('review fixes', () => {
-  it('BR-05: removes the no-show record from the booking after 12 months', () => {
-    const s = createState(NOW)
-    const appt = must(request(s, 'general', on(8, 10)))
-    advance(s, appt.start + 367 * DAY)
-    expect(s.appointments).toHaveLength(0)
-  })
-
-  it('BR-07: an early arrival mark does not free up the per-patient limit', () => {
-    const s = createState(NOW)
-    const today = must(request(s, 'general', on(7, 11)))
-    must(request(s, 'general', on(9, 10)))
-    must(markArrival(s, 'novak', today.id))
-    expect(code(request(s, 'general', on(10, 10)))).toBe('LIMIT_FUTURE')
-  })
-
   it('R05: an old confirm link stays dead after rescheduling away and back', () => {
     const s = createState(NOW)
     const appt = must(request(s, 'general', on(11, 10)))

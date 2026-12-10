@@ -1,15 +1,15 @@
 // App-wide state: the simulated world, the signed-in user and the open page.
 import { createContext, useContext, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import type { Lang, Result, State, Text, User } from '../domain/model.ts'
+import type { Appointment, Lang, Result, State, Text, User } from '../domain/model.ts'
 
 export type Page =
-  | 'home' | 'book' | 'mine' | 'history' | 'help' | 'privacy' | 'schedule'
-  | 'mail' | 'sendlog' | 'roles' | 'encryption' | 'medidesk'
+  | 'home' | 'book' | 'mine' | 'waitlist' | 'offer' | 'help' | 'privacy' | 'schedule'
+  | 'mail' | 'sendlog' | 'roles' | 'encryption' | 'medidesk' | 'release'
 
 /** Pages that look inside the simulated systems. They are not part of ClinicBook itself. */
 export const TOOL_PAGES: [Page, string][] = [
-  ['mail', 'Mail server'], ['medidesk', 'MediDesk'], ['sendlog', 'Reminder send log'],
+  ['mail', 'Mail server'], ['medidesk', 'MediDesk'], ['release', 'Slot release'], ['sendlog', 'Reminder send log'],
   ['roles', 'Roles and access'], ['encryption', 'Encryption'],
 ]
 
@@ -22,6 +22,13 @@ export interface Notice {
   screen?: string
 }
 
+/** What a link was asking for when it sent the visitor to the University sign-on. */
+export interface LoginTarget {
+  page: Page
+  apptId?: string
+  offerToken?: string
+}
+
 export interface App {
   state: State
   /** Runs a domain function on a copy of the world, then renders the new world. */
@@ -30,7 +37,7 @@ export interface App {
   page: Page
   go: (page: Page) => void
   /** Opens the University sign-in. After it, the app continues to `then`. */
-  requireLogin: (then?: { page: Page; apptId?: string }) => void
+  requireLogin: (then?: LoginTarget) => void
   signInAs: (userId: string, page?: Page) => void
   signOut: () => void
   lang: Lang
@@ -41,6 +48,8 @@ export interface App {
   setNotice: (notice?: Notice) => void
   /** Shows a failed result as a message. Returns true when the result succeeded. */
   report: <T>(result: Result<T>, success?: string) => boolean
+  /** R20: the result of the last offer accepted after sign-on. */
+  offer?: Result<Appointment>
   focusAppt?: string
   setFocusAppt: (id?: string) => void
 }

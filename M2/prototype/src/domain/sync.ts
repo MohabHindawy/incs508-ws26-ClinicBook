@@ -1,6 +1,6 @@
 // F5: a simulated MediDesk and the two-way exchange defined by BR-09.
-import { fail, nextSeq, NO_SHOW_AFTER, ok, RETRIES_BEFORE_ERROR, RETRY_EVERY, SYNC_DELAY, userById } from './model.ts'
-import type { Appointment, Change, MdEntry, Result, State, WireData } from './model.ts'
+import { fail, nextSeq, ok, RETRIES_BEFORE_ERROR, RETRY_EVERY, SYNC_DELAY, userById } from './model.ts'
+import type { Appointment, Change, Hold, MdEntry, Result, State, WireData } from './model.ts'
 import { scheduleReminders, withdrawReminders } from './messages.ts'
 import { overlaps } from './slots.ts'
 
@@ -20,8 +20,9 @@ function wireData(entry: MdEntry): WireData {
   if (entry.kind === 'appointment') {
     Object.assign(data, {
       appointmentType: entry.type, bookingNo: entry.bookingNo,
-      patientName: entry.patientName, universityId: entry.universityId, // TBD-05
     })
+    // TBD-05. A hold carries no identity: it would reveal a waitlist entry, which never crosses (BR-09).
+    if (entry.patientName) Object.assign(data, { patientName: entry.patientName, universityId: entry.universityId })
   }
   return data
 }
@@ -42,12 +43,30 @@ const toEntry = (a: Appointment): MdEntry => {
   const patient = userById(a.patientId)
   return {
     id: a.id, kind: 'appointment', clinicianId: a.clinicianId, start: a.start, durationMin: a.durationMin, type: a.type,
-    status: a.status === 'cancelled' ? 'cancelled' : 'booked', // attendance status never crosses (BR-09)
+    status: a.status === 'cancelled' ? 'cancelled' : a.confirmedAt === undefined ? 'booked' : 'confirmed',
     bookingNo: a.bookingNo, patientName: patient.name, universityId: patient.universityId,
   }
 }
 
-export const pushAppointment = (state: State, appt: Appointment) => enqueue(state, 'to-medidesk', 'upsert', toEntry(appt))
+export function pushAppointment(state: State, appt: Appointment, op: 'upsert' | 'confirm' = 'upsert') {
+  enqueue(state, 'to-medidesk', op, toEntry(appt))
+}
+
+const holdEntry = (h: Hold): MdEntry => ({
+  id: h.id, kind: 'appointment', clinicianId: h.clinicianId, start: h.start, durationMin: h.durationMin, type: h.type,
+  status: 'held', bookingNo: h.bookingNo,
+})
+
+/** R18: MediDesk sees a held slot as unavailable. */
+export function pushHold(state: State, hold: Hold) {
+  enqueue(state, 'to-medidesk', 'upsert', holdEntry(hold))
+}
+
+/** R21: the hold ended without a booking, so MediDesk frees the time again. */
+export function pushRelease(state: State, hold: Hold) {
+  const entry = holdEntry(hold)
+  enqueue(state, 'to-medidesk', 'release', entry, { ...wireData(entry), status: 'free' })
+}
 
 // ---- Actions a clinician takes inside MediDesk ----
 
@@ -72,7 +91,7 @@ export function mdCancelAppointment(state: State, apptId: string) {
 }
 
 export function mdMoveAppointment(state: State, apptId: string, newStart: number): Result<undefined> {
-  const entry = state.mdEntries.find((e) => e.id === apptId && e.status === 'booked')
+  const entry = state.mdEntries.find((e) => e.id === apptId && (e.status === 'booked' || e.status === 'confirmed'))
   if (!entry) return fail('NOT_ACTIVE', 'MediDesk has no active entry for this appointment.', 'Kein aktiver Eintrag in MediDesk.')
   const clash = state.mdEntries.some((e) => e.id !== apptId && e.status !== 'cancelled'
     && e.clinicianId === entry.clinicianId && overlaps(e.start, e.durationMin, newStart, entry.durationMin))
@@ -80,6 +99,7 @@ export function mdMoveAppointment(state: State, apptId: string, newStart: number
     return fail('SLOT_TAKEN', 'That time is not free in the calendar.', 'Diese Zeit ist im Kalender nicht frei.')
   }
   entry.start = newStart
+  entry.status = 'booked' // a moved appointment has to be confirmed again
   enqueue(state, 'to-clinicbook', 'md-move', entry)
   return ok(undefined)
 }
@@ -103,10 +123,14 @@ function raiseAlert(state: State, apptId: string, otherId: string, en: string, d
 const isClinicianChange = (c: Change) => c.op === 'md-cancel' || c.op === 'md-move'
 
 function applyToMediDesk(state: State, change: Change) {
+  if (change.op === 'release') {
+    state.mdEntries = state.mdEntries.filter((e) => e.id !== change.refId)
+    return
+  }
   const entry: MdEntry = {
     id: change.refId, kind: 'appointment', clinicianId: change.clinicianId, start: change.start,
     durationMin: change.durationMin, type: change.data.appointmentType,
-    status: change.data.status === 'cancelled' ? 'cancelled' : 'booked',
+    status: change.data.status === 'free' ? 'cancelled' : change.data.status,
     bookingNo: change.data.bookingNo, patientName: change.data.patientName, universityId: change.data.universityId,
   }
   const index = state.mdEntries.findIndex((e) => e.id === entry.id)
@@ -123,28 +147,17 @@ function applyClinicianChange(state: State, change: Change, bothChanged: boolean
   const entry = state.mdEntries.find((e) => e.id === change.refId)
   if (!appt || !entry) return
 
-  // A no-show that ClinicBook recorded only because MediDesk's earlier change had not arrived.
-  const falseNoShow = appt.status === 'no-show' && change.createdAt <= appt.start + NO_SHOW_AFTER
-  if (falseNoShow) {
-    state.history = state.history.filter((h) => !(h.apptId === appt.id && h.kind === 'no-show'))
-    appt.status = 'booked'
-    raiseAlert(state, appt.id, `late-${change.seq}`,
-      `MediDesk changed ${appt.bookingNo} before it was recorded as missed. The no-show was removed. A warning e-mail had already been sent, so please contact the patient.`,
-      `MediDesk hat ${appt.bookingNo} geändert, bevor der Termin als versäumt galt. Der Vermerk wurde entfernt. Eine Warnung wurde bereits gesendet, bitte Patient kontaktieren.`)
-  }
-
   if (appt.status === 'cancelled') { // the cancellation stands, so MediDesk has to follow
     entry.status = 'cancelled'
     return
   }
-  if (appt.status !== 'booked') return
   if (bothChanged) {
     raiseAlert(state, appt.id, `both-${change.seq}`,
       `${appt.bookingNo} was changed in both systems. The MediDesk change was applied. Please tell the patient.`,
       `${appt.bookingNo} wurde in beiden Systemen geändert. Die MediDesk-Änderung gilt. Bitte Patient informieren.`)
   }
   withdrawReminders(state, appt.id)
-  if (entry.status === 'cancelled') { // made by a clinician, so never "late" (R10)
+  if (entry.status === 'cancelled') {
     appt.status = 'cancelled'
   } else {
     appt.start = entry.start
@@ -164,25 +177,32 @@ function apply(state: State, change: Change, batch: Change[]) {
   } else if (change.op === 'unblock') {
     state.blocks = state.blocks.filter((b) => b.id !== change.refId)
   } else {
-    applyClinicianChange(state, change, batch.some((c) => sameAppt(c) && c.direction === 'to-medidesk'))
+    applyClinicianChange(state, change, batch.some((c) => sameAppt(c) && c.direction === 'to-medidesk' && c.op !== 'confirm'))
   }
 }
 
-/** R14 and SRS 5.2: tell reception about any booked time that clashes. Bookings are kept. */
+/** R26: tell reception about any booked or held time that clashes. Bookings and holds are kept. */
 function alertConflicts(state: State) {
-  const booked = state.appointments.filter((a) => a.status === 'booked')
-  booked.forEach((appt, index) => {
+  const used = [
+    ...state.appointments.filter((a) => a.status === 'booked').map((a) => ({ ...a, held: false })),
+    ...state.holds.filter((h) => h.status === 'active').map((h) => ({ ...h, held: true })),
+  ]
+  used.forEach((item, index) => {
     const clashes = (other: { clinicianId: string; start: number; durationMin: number }) =>
-      appt.clinicianId === other.clinicianId && overlaps(appt.start, appt.durationMin, other.start, other.durationMin)
+      item.clinicianId === other.clinicianId && overlaps(item.start, item.durationMin, other.start, other.durationMin)
     for (const block of state.blocks.filter(clashes)) {
-      raiseAlert(state, appt.id, block.id,
-        `MediDesk blocked a time that is already booked (${appt.bookingNo}). The booking was kept. Please contact the patient or the clinician.`,
-        `MediDesk hat eine bereits gebuchte Zeit gesperrt (${appt.bookingNo}). Die Buchung bleibt bestehen. Bitte klären.`)
+      raiseAlert(state, item.id, block.id,
+        item.held
+          ? `MediDesk blocked a time that is held for a waitlist offer (${item.bookingNo}). The hold was kept. Please contact the clinician.`
+          : `MediDesk blocked a time that is already booked (${item.bookingNo}). The booking was kept. Please contact the patient or the clinician.`,
+        item.held
+          ? `MediDesk hat eine reservierte Zeit gesperrt (${item.bookingNo}). Die Reservierung bleibt bestehen. Bitte klären.`
+          : `MediDesk hat eine bereits gebuchte Zeit gesperrt (${item.bookingNo}). Die Buchung bleibt bestehen. Bitte klären.`)
     }
-    for (const other of booked.slice(index + 1).filter(clashes)) {
-      raiseAlert(state, appt.id, other.id,
-        `Two bookings now overlap in one calendar (${appt.bookingNo} and ${other.bookingNo}). Both were kept. Please contact a patient or the clinician.`,
-        `Zwei Buchungen überschneiden sich (${appt.bookingNo} und ${other.bookingNo}). Beide bleiben bestehen. Bitte klären.`)
+    for (const other of used.slice(index + 1).filter(clashes)) {
+      raiseAlert(state, item.id, other.id,
+        `Two bookings now overlap in one calendar (${item.bookingNo} and ${other.bookingNo}). Both were kept. Please contact a patient or the clinician.`,
+        `Zwei Buchungen überschneiden sich (${item.bookingNo} und ${other.bookingNo}). Beide bleiben bestehen. Bitte klären.`)
     }
   })
 }
@@ -195,7 +215,7 @@ function reconcile(state: State) {
   alertConflicts(state)
 }
 
-/** One synchronisation attempt (R13, R15). */
+/** One synchronisation attempt (R13, R15, R27). */
 export function attemptSync(state: State) {
   const sync = state.sync
   if (!sync.connected) {

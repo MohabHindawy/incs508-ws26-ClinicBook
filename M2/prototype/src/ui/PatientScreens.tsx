@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import {
-  Bell, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, CircleCheck, Clock3, History, Info, Lock, LogIn,
+  Bell, CalendarCheck, CalendarClock, CalendarPlus, CalendarX, CircleCheck, Clock3, Hourglass, Info, Lock, LogIn,
   MapPin, ShieldCheck, UserRound,
 } from 'lucide-react'
-import { patients, visibleAppointments, visibleHistory } from '../domain/access.ts'
+import { patients, visibleAppointments } from '../domain/access.ts'
 import type { AppointmentView } from '../domain/access.ts'
 import { book } from '../domain/booking.ts'
 import { parseDateTimeInput } from '../domain/dates.ts'
 import { formatDate, formatTime } from '../domain/messages.ts'
-import { LOCATION, MAX_FUTURE, MAX_FUTURE_COUNSELLING, TYPE_RULES, USERS, userById } from '../domain/model.ts'
+import { LOCATION, MAX_FUTURE, MAX_FUTURE_COUNSELLING, MINUTE, TYPE_RULES, USERS, userById } from '../domain/model.ts'
 import type { Appointment, ApptType } from '../domain/model.ts'
 import { Avatar, DateTimeField, ROLE_NAMES, StatusBadge, Step, TYPE_ICONS } from './bits.tsx'
 import { LogoMark } from './brand.tsx'
@@ -87,7 +87,7 @@ export function SsoDialog({ onCancel }: { onCancel: () => void }) {
           </div>
         ))}
         <div className="actions end">
-          <Trace id="P-Login" reqs="R03" />
+          <Trace id="P-Login" reqs="R03, R20, R25" />
           <button onClick={onCancel}>{tr('Cancel', 'Abbrechen')}</button>
         </div>
       </div>
@@ -117,7 +117,7 @@ export function BookPage() {
 
   if (done) {
     return (
-      <Screen id="P-Confirm" reqs="R01" title={tr('Appointment booked', 'Termin gebucht')}>
+      <Screen id="P-Confirm" reqs="R01, R20" title={tr('Appointment booked', 'Termin gebucht')}>
         <div className="success">
           <CircleCheck size={44} />
           <dl className="facts">
@@ -176,6 +176,11 @@ export function BookPage() {
 
       <Step number={first + 1} title={tr('Choose a date and time', 'Datum und Uhrzeit wählen')}>
         <SlotPicker key={type} type={type} selected={slot} onSelect={setSlot} />
+        <p className="hint">
+          <button className="link" onClick={() => go('waitlist')}>
+            <Hourglass size={15} />{tr('No suitable time? Join the waitlist', 'Kein passender Termin? Auf die Warteliste')}
+          </button>
+        </p>
         <details className="other-time">
           <summary>{tr('Request another time', 'Andere Zeit anfragen')}</summary>
           <p className="hint">
@@ -221,9 +226,10 @@ export function MyAppointmentsPage() {
     setFocusAppt(undefined)
   }
   const target = rows.find((a) => a.id === open?.id && a.status === 'booked' && state.now < a.start)
+  const upcoming = (a: AppointmentView) => a.status === 'booked' && state.now < a.start + a.durationMin * MINUTE
   const groups = [
-    [tr('Upcoming', 'Bevorstehend'), rows.filter((a) => a.status === 'booked')],
-    [tr('Past and cancelled', 'Vergangen und storniert'), rows.filter((a) => a.status !== 'booked')],
+    [tr('Upcoming', 'Bevorstehend'), rows.filter(upcoming)],
+    [tr('Past and cancelled', 'Vergangen und storniert'), rows.filter((a) => !upcoming(a))],
   ] as const
 
   const card = (a: AppointmentView) => {
@@ -241,9 +247,6 @@ export function MyAppointmentsPage() {
           </div>
           <div className="card-status">
             <StatusBadge status={a.status} confirmed={a.confirmed} label={tr(...statusOf(a))} />
-            {state.history.some((h) => h.apptId === a.id && h.kind === 'late-cancellation') && (
-              <StatusBadge status="no-show" label={tr('Late cancellation', 'Späte Absage')} />
-            )}
           </div>
         </div>
         {changeable && (
@@ -270,7 +273,7 @@ export function MyAppointmentsPage() {
             'Dieser Link gehört zu keinem Termin, den Sie noch stornieren können.')}
         </p>
       )}
-      <Screen id="P-MyAppointments" reqs="R02, R10" title={tr('My appointments', 'Meine Termine')}
+      <Screen id="P-MyAppointments" reqs="R02, R23" title={tr('My appointments', 'Meine Termine')}
         intro={tr('You can reschedule or cancel until the start time.', 'Sie können bis zum Beginn verschieben oder stornieren.')}
         actions={<button className="primary" onClick={() => go('book')}><CalendarPlus size={17} />{tr('Book a new appointment', 'Neuen Termin buchen')}</button>}>
         {!rows.length && (
@@ -291,32 +294,6 @@ export function MyAppointmentsPage() {
   )
 }
 
-export function HistoryPage() {
-  const { state, user, lang, tr } = useApp()
-  const entries = visibleHistory(state, user!.id)
-  return (
-    <Screen id="P-MyHistory" reqs="R10, R11" title={tr('My attendance history', 'Mein Anwesenheitsverlauf')}>
-      <p className="note"><Lock size={18} />{tr('Only you and reception can see this. It never goes to MediDesk.',
-        'Nur Sie und der Empfang sehen dies. Es wird nie an MediDesk gesendet.')}</p>
-      {!entries.length && (
-        <div className="empty">
-          <History size={36} />
-          <p>{tr('No missed or late-cancelled appointments.', 'Keine versäumten oder spät abgesagten Termine.')}</p>
-        </div>
-      )}
-      <ul className="list">
-        {entries.map((h) => (
-          <li key={h.id}>
-            <b>{formatDate(h.apptStart, lang)}, {formatTime(h.apptStart, lang)}</b>
-            <StatusBadge status="no-show"
-              label={h.kind === 'no-show' ? tr('No-show', 'Nicht erschienen') : tr('Late cancellation', 'Späte Absage')} />
-          </li>
-        ))}
-      </ul>
-    </Screen>
-  )
-}
-
 /** SRS 2.6: a short patient help page in German and English. */
 export function HelpPage() {
   const { tr } = useApp()
@@ -327,11 +304,14 @@ export function HelpPage() {
       <p>{tr('The Health Center is open Monday to Friday, 08:00 to 16:00. You can book from 1 hour ahead: up to 14 days for a general or nurse appointment and 28 days for counselling. You can hold at most 2 future appointments, only 1 of them counselling.',
         'Das Gesundheitszentrum ist Montag bis Freitag von 08:00 bis 16:00 Uhr geöffnet. Buchen ist ab 1 Stunde im Voraus möglich: bis 14 Tage für Sprechstunde und Pflegetermin, bis 28 Tage für Beratung. Höchstens 2 zukünftige Termine, davon nur 1 Beratung.')}</p>
       <h3><CalendarClock size={18} />{tr('Changing or cancelling', 'Ändern oder stornieren')}</h3>
-      <p>{tr('You can change or cancel until the start time. A change 3 hours or less before the start is recorded as late. If you are not marked as arrived within 20 minutes of the start, the appointment is recorded as missed and you receive an e-mail.',
-        'Änderungen und Stornierungen sind bis zum Beginn möglich. Änderungen höchstens 3 Stunden vorher werden als spät vermerkt. Wird Ihre Ankunft nicht innerhalb von 20 Minuten nach Beginn vermerkt, gilt der Termin als versäumt und Sie erhalten eine E-Mail.')}</p>
-      <h3><Info size={18} />{tr('A mistake?', 'Ein Fehler?')}</h3>
-      <p>{tr('If you did attend, tell reception on the same day. Reception can correct it until 23:59.',
-        'Wenn Sie doch da waren, melden Sie sich am selben Tag beim Empfang. Eine Korrektur ist bis 23:59 Uhr möglich.')}</p>
+      <p>{tr('You can change or cancel until the start time. The freed time may be offered to someone on the waitlist.',
+        'Änderungen und Stornierungen sind bis zum Beginn möglich. Die freie Zeit kann Wartenden angeboten werden.')}</p>
+      <h3><Bell size={18} />{tr('Reminders', 'Erinnerungen')}</h3>
+      <p>{tr('You get an e-mail 48 hours and 3 hours before. The 48-hour e-mail lets you confirm without signing in, or cancel after signing in.',
+        'Sie erhalten eine E-Mail 48 Stunden und 3 Stunden vorher. In der ersten können Sie ohne Anmeldung bestätigen oder nach Anmeldung stornieren.')}</p>
+      <h3><Hourglass size={18} />{tr('Waitlist', 'Warteliste')}</h3>
+      <p>{tr('If no time is free in your dates, join the waitlist (at most 3 entries). A released time is held for 15 minutes and offered by e-mail. Press “Accept” and sign in to book it. Times starting in less than 2 hours are not offered.',
+        'Ist in Ihrem Zeitraum nichts frei, tragen Sie sich in die Warteliste ein (höchstens 3 Einträge). Ein frei gewordener Termin wird 15 Minuten reserviert und per E-Mail angeboten. Zum Buchen „Annehmen“ drücken und anmelden. Termine in weniger als 2 Stunden werden nicht angeboten.')}</p>
     </section>
   )
 }
@@ -345,14 +325,14 @@ export function PrivacyPage() {
       <p className="callout"><Info size={18} />{tr('Prototype text. The Data Protection Officer has not approved it.',
         'Prototyp-Text. Er wurde nicht vom Datenschutzbeauftragten freigegeben.')}</p>
       <h3><ShieldCheck size={18} />{tr('What is stored', 'Was gespeichert wird')}</h3>
-      <p>{tr('Your bookings (time, type, clinician), your name, university ID and contact details, and your attendance history.',
-        'Ihre Buchungen (Zeit, Art, behandelnde Person), Name, Universitäts-ID, Kontaktdaten und Ihr Anwesenheitsverlauf.')}</p>
+      <p>{tr('Your bookings (time, type, clinician), your name, university ID and contact details, and your waitlist entries.',
+        'Ihre Buchungen (Zeit, Art, behandelnde Person), Name, Universitäts-ID, Kontaktdaten und Ihre Wartelisteneinträge.')}</p>
       <h3><UserRound size={18} />{tr('Who can see it', 'Wer es sehen kann')}</h3>
-      <p>{tr('You and reception see everything about your bookings. Clinicians see only their own appointments (the nurse: own nurse appointments and those of the paired physician), without your contact details or history.',
-        'Sie und der Empfang sehen alles zu Ihren Buchungen. Behandelnde sehen nur ihre eigenen Termine (die Pflegekraft: eigene Pflegetermine und die der zugeordneten Ärztin bzw. des Arztes), ohne Kontaktdaten und Verlauf.')}</p>
+      <p>{tr('You and reception see everything about your bookings. Clinicians see only their own appointments (the nurse: own nurse appointments and those of the paired physician), without your contact details or waitlist entries.',
+        'Sie und der Empfang sehen alles zu Ihren Buchungen. Behandelnde sehen nur ihre eigenen Termine (die Pflegekraft: eigene Pflegetermine und die der zugeordneten Ärztin bzw. des Arztes), ohne Kontaktdaten und Wartelisteneinträge.')}</p>
       <h3><Clock3 size={18} />{tr('How long', 'Wie lange')}</h3>
-      <p>{tr('Late cancellations, arrival data and warning logs: 90 days. No-show records: 12 months, pending the DPO decision.',
-        'Späte Absagen, Ankunftsdaten und Warnprotokolle: 90 Tage. Versäumte Termine: 12 Monate, vorbehaltlich der Entscheidung des Datenschutzbeauftragten.')}</p>
+      <p>{tr('A waitlist entry is deleted when you accept an offer, when you delete it, or when its dates have passed. How long other data is kept is still being decided.',
+        'Ein Wartelisteneintrag wird gelöscht, wenn Sie ein Angebot annehmen, ihn löschen oder der Zeitraum vorbei ist. Die übrigen Fristen werden noch festgelegt.')}</p>
     </section>
   )
 }
