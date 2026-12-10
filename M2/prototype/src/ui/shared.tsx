@@ -1,9 +1,9 @@
 // Pieces used by both patient and staff screens.
 import { useEffect, useState } from 'react'
-import { CalendarCheck, CalendarX, TriangleAlert } from 'lucide-react'
+import { CalendarCheck, CalendarX } from 'lucide-react'
 import { slotView } from '../domain/access.ts'
 import type { AppointmentView, SlotView } from '../domain/access.ts'
-import { cancel, isLateNow, reschedule } from '../domain/booking.ts'
+import { cancel, reschedule } from '../domain/booking.ts'
 import { formatDate, formatTime } from '../domain/messages.ts'
 import { TYPE_RULES } from '../domain/model.ts'
 import type { ApptType, Lang } from '../domain/model.ts'
@@ -16,10 +16,7 @@ export const statusOf = (a: AppointmentView): [string, string] =>
 
 const STATUS: Record<AppointmentView['status'], [string, string]> = {
   booked: ['Booked', 'Gebucht'],
-  scheduled: ['Scheduled', 'Geplant'],
   cancelled: ['Cancelled', 'Storniert'],
-  arrived: ['Arrived', 'Erschienen'],
-  'no-show': ['No-show', 'Nicht erschienen'],
 }
 
 const dayPart = (time: number, lang: Lang, options: Intl.DateTimeFormatOptions) =>
@@ -107,7 +104,7 @@ export function SlotPicker({ type, selected, onSelect, ignoreApptId, currentStar
 }
 
 export function ReschedulePanel({ appt, onClose }: { appt: AppointmentView; onClose: () => void }) {
-  const { state, run, user, lang, tr, setNotice } = useApp()
+  const { run, user, lang, tr, setNotice } = useApp()
   const [slot, setSlot] = useState<number>()
   const [error, setError] = useState<string>()
   useEffect(() => {
@@ -122,7 +119,6 @@ export function ReschedulePanel({ appt, onClose }: { appt: AppointmentView; onCl
         <p>
           {tr('Now', 'Jetzt')}: <b>{formatDate(appt.start, lang)}, {formatTime(appt.start, lang)}</b> · {TYPE_RULES[type].label[lang]}
         </p>
-        {isLateNow(state, user!.id, appt) && <LateWarning />}
         <SlotPicker type={type} selected={slot} onSelect={setSlot} ignoreApptId={appt.id} currentStart={appt.start} />
         {error && <p className="callout error" role="alert">{error}</p>}
         <div className="actions end">
@@ -153,32 +149,20 @@ export function ReschedulePanel({ appt, onClose }: { appt: AppointmentView; onCl
 }
 
 export function CancelPanel({ appt, onClose }: { appt: AppointmentView; onClose: () => void }) {
-  const { state, run, user, lang, tr, report } = useApp()
+  const { run, user, lang, tr, report } = useApp()
   return (
     <Modal onClose={onClose}>
-      <Screen id="P-CancelConfirm" reqs="R02" title={tr('Cancel this appointment?', 'Diesen Termin stornieren?')}>
+      <Screen id="P-CancelConfirm" reqs="R23, R25" title={tr('Cancel this appointment?', 'Diesen Termin stornieren?')}>
         <p><b>{formatDate(appt.start, lang)}, {formatTime(appt.start, lang)}</b> · {appt.bookingNo}</p>
-        {isLateNow(state, user!.id, appt) && <LateWarning />}
         <div className="actions end">
           <button onClick={onClose}>{tr('Keep appointment', 'Termin behalten')}</button>
           <button className="danger" onClick={() => {
             report(run((s) => cancel(s, user!.id, appt.id)),
-              tr('Cancelled. The slot is free again.', 'Storniert. Der Termin ist wieder frei.'))
+              tr('Cancelled. The slot has been released.', 'Storniert. Der Termin wurde freigegeben.'))
             onClose()
           }}><CalendarX size={17} />{tr('Yes, cancel it', 'Ja, stornieren')}</button>
         </div>
       </Screen>
     </Modal>
-  )
-}
-
-function LateWarning() {
-  const { tr } = useApp()
-  return (
-    <p className="callout">
-      <TriangleAlert size={20} />
-      {tr('The appointment starts in 3 hours or less. This change will be recorded as a late cancellation. You can still make it.',
-        'Der Termin beginnt in höchstens 3 Stunden. Diese Änderung wird als späte Absage vermerkt. Sie ist trotzdem möglich.')}
-    </p>
   )
 }

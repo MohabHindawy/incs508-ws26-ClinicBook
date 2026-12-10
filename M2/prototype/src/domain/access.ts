@@ -1,12 +1,12 @@
 // F3: BR-01 (what each role sees) and BR-02 (what each role does), kept as data
 // so the code can be read side by side with the tables in the SRS.
 import { fail, TYPE_RULES, USERS, userById } from './model.ts'
-import type { Appointment, ApptStatus, ApptType, HistoryEntry, Result, Role, State, User } from './model.ts'
+import type { Appointment, ApptStatus, ApptType, Result, Role, State, User, WaitlistEntry } from './model.ts'
 import { isTaken, providersFor, slotStarts } from './slots.ts'
 
 export type Scope = 'All' | 'Own' | 'None'
-export type DataItem = 'time' | 'type' | 'clinician' | 'identity' | 'contact' | 'history' | 'counselling'
-export type Action = 'book' | 'reschedule' | 'cancel' | 'arrive'
+export type DataItem = 'time' | 'type' | 'clinician' | 'identity' | 'contact' | 'waitlist' | 'counselling'
+export type Action = 'book' | 'reschedule' | 'cancel' | 'waitlist'
 
 type Row = Record<Role, Scope>
 const row = (patient: Scope, receptionist: Scope, physician: Scope, nurse: Scope, psychologist: Scope): Row => ({
@@ -20,7 +20,7 @@ export const BR01: Record<DataItem, Row> = {
   clinician: row('Own', 'All', 'Own', 'Own', 'Own'),
   identity: row('Own', 'All', 'Own', 'Own', 'Own'),
   contact: row('Own', 'All', 'None', 'None', 'None'),
-  history: row('Own', 'All', 'None', 'None', 'None'),
+  waitlist: row('Own', 'All', 'None', 'None', 'None'),
   counselling: row('Own', 'All', 'None', 'None', 'Own'),
 }
 
@@ -28,7 +28,7 @@ export const BR02: Record<Action, Row> = {
   book: row('Own', 'All', 'None', 'None', 'None'),
   reschedule: row('Own', 'All', 'Own', 'None', 'Own'),
   cancel: row('Own', 'All', 'Own', 'None', 'Own'),
-  arrive: row('None', 'All', 'None', 'None', 'None'),
+  waitlist: row('Own', 'All', 'None', 'None', 'None'), // join or leave
 }
 
 type Target = Pick<Appointment, 'patientId'> & Partial<Pick<Appointment, 'clinicianId'>>
@@ -56,7 +56,7 @@ export interface AppointmentView {
   start: number
   durationMin: number
   bookingNo: string
-  status: ApptStatus | 'scheduled'
+  status: ApptStatus
   type?: ApptType
   clinician?: string
   clinicianId?: string
@@ -76,10 +76,8 @@ export function visibleAppointments(state: State, viewerId: string): Appointment
     .sort((a, b) => a.start - b.start)
     .map((a) => {
       const patient = userById(a.patientId)
-      // "arrived" and "no-show" are attendance data, so roles without history access never receive them.
-      const status = sees('history', a) || a.status === 'cancelled' ? a.status : 'scheduled'
       const view: AppointmentView = {
-        id: a.id, start: a.start, durationMin: a.durationMin, bookingNo: a.bookingNo, status,
+        id: a.id, start: a.start, durationMin: a.durationMin, bookingNo: a.bookingNo, status: a.status,
         confirmed: a.confirmedAt !== undefined,
       }
       if (sees('type', a)) view.type = a.type
@@ -91,9 +89,43 @@ export function visibleAppointments(state: State, viewerId: string): Appointment
     })
 }
 
-export function visibleHistory(state: State, viewerId: string): HistoryEntry[] {
+/** BR-01 waitlist entries: the patient's own, or all of them for reception. */
+export function visibleWaitlist(state: State, viewerId: string): WaitlistEntry[] {
   const viewer = userById(viewerId)
-  return state.history.filter((h) => allows(BR01.history[viewer.role], viewer, { patientId: h.patientId }))
+  return state.waitlist
+    .filter((w) => allows(BR01.waitlist[viewer.role], viewer, { patientId: w.patientId }))
+    .sort((a, b) => a.joinedAt - b.joinedAt)
+}
+
+export interface HoldView {
+  id: string
+  start: number
+  durationMin: number
+  bookingNo: string
+  type?: ApptType
+  clinician?: string
+  patientName?: string
+  expiresAt?: number
+}
+
+/**
+ * Held slots on a staff schedule. A hold reveals a waitlist entry, so only a role that may see entries gets
+ * the person and type. A clinician learns that the time is taken, nothing else.
+ */
+export function visibleHolds(state: State, viewerId: string): HoldView[] {
+  const viewer = userById(viewerId)
+  if (viewer.role === 'patient') return []
+  return state.holds
+    .filter((h) => h.status === 'active' && allows(BR01.time[viewer.role], viewer, h))
+    .map((h) => {
+      const view: HoldView = { id: h.id, start: h.start, durationMin: h.durationMin, bookingNo: h.bookingNo }
+      if (BR01.waitlist[viewer.role] === 'All') {
+        Object.assign(view, {
+          type: h.type, clinician: userById(h.clinicianId).name, patientName: userById(h.patientId).name, expiresAt: h.expiresAt,
+        })
+      }
+      return view
+    })
 }
 
 export interface SlotView {

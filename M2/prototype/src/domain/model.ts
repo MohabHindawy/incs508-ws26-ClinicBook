@@ -85,16 +85,15 @@ export const TYPE_RULES: Record<ApptType, TypeRule> = {
 export const MIN_LEAD = HOUR // BR-07: earliest booking is 1 h ahead
 export const MAX_FUTURE = 2 // BR-07 per-patient limit
 export const MAX_FUTURE_COUNSELLING = 1
-export const NO_SHOW_AFTER = 20 * MINUTE // BR-03
-export const LATE_WITHIN = 3 * HOUR // BR-04
-export const RETENTION_SHORT_DAYS = 90 // BR-05
-export const RETENTION_NO_SHOW_MONTHS = 12 // BR-05 (TBD-02)
+export const MAX_WAITLIST = 3 // BR-10 maximum active entries (assumed, TBD-12)
+export const HOLD_FOR = 15 * MINUTE // BR-10 hold duration (assumed, TBD-12)
+export const OFFER_LEAD = 2 * HOUR // BR-10 minimum lead time for an offer (assumed, TBD-12)
 export const SYNC_DELAY = 20_000 // within the BR-09 60 s propagation time
 export const RETRY_EVERY = MINUTE // BR-09
 export const RETRIES_BEFORE_ERROR = 3 // BR-09
 export const LOCATION = 'University Health Center (UHC), Berlin'
 
-export type ApptStatus = 'booked' | 'cancelled' | 'arrived' | 'no-show'
+export type ApptStatus = 'booked' | 'cancelled'
 
 export interface Appointment {
   id: string
@@ -138,7 +137,7 @@ export interface NeutralFields {
 
 export interface Email {
   id: string
-  kind: 'reminder-48h' | 'reminder-3h' | 'warning'
+  kind: 'reminder-48h' | 'reminder-3h' | 'offer'
   /** Delivery envelope only. It is never part of the message content. */
   to: string
   lang: Lang
@@ -148,6 +147,7 @@ export interface Email {
   sentAt: number
   confirmToken?: string
   cancelToken?: string
+  offerToken?: string
 }
 
 export interface ConfirmLink {
@@ -156,13 +156,46 @@ export interface ConfirmLink {
   used: boolean
 }
 
-export interface HistoryEntry {
+/** BR-10: a request for a slot of one type within a range of whole days. */
+export interface WaitlistEntry {
   id: string
-  apptId: string
   patientId: string
-  kind: 'no-show' | 'late-cancellation'
-  apptStart: number
+  type: ApptType
+  from: number
+  to: number
+  joinedAt: number
+  /** Slots whose hold for this entry ended without acceptance. They are never offered to it again. */
+  declined: string[]
 }
+
+/** A released slot kept for one waitlist entry (R18). Accepted, it becomes the appointment with the same id. */
+export interface Hold {
+  id: string
+  bookingNo: string
+  entryId: string
+  patientId: string
+  type: ApptType
+  clinicianId: string
+  start: number
+  durationMin: number
+  placedAt: number
+  expiresAt: number
+  token: string
+  status: 'active' | 'accepted' | 'expired' | 'withdrawn'
+}
+
+/** What happened to one released slot, for the P-SlotRelease view. */
+export interface Release {
+  at: number
+  clinicianId: string
+  type: ApptType
+  start: number
+  outcome: 'held' | 'too-late' | 'nobody'
+  patientId?: string
+  skipped: { patientId: string; reason: 'limit' | 'declined' | 'has-offer' }[]
+}
+
+export type MdStatus = 'booked' | 'confirmed' | 'held' | 'cancelled' | 'blocked'
 
 export interface MdEntry {
   id: string
@@ -171,7 +204,7 @@ export interface MdEntry {
   start: number
   durationMin: number
   type?: ApptType
-  status: 'booked' | 'cancelled' | 'blocked'
+  status: MdStatus
   bookingNo?: string
   patientName?: string
   universityId?: string
@@ -184,7 +217,7 @@ export interface WireData {
   durationMin: number
   appointmentType?: ApptType
   clinician: string
-  status: 'booked' | 'cancelled' | 'blocked' | 'free'
+  status: MdStatus | 'free'
   bookingNo?: string
   patientName?: string
   universityId?: string
@@ -194,7 +227,7 @@ export interface Change {
   seq: number
   direction: 'to-medidesk' | 'to-clinicbook'
   createdAt: number
-  op: 'upsert' | 'block' | 'unblock' | 'md-cancel' | 'md-move'
+  op: 'upsert' | 'confirm' | 'release' | 'block' | 'unblock' | 'md-cancel' | 'md-move'
   refId: string
   clinicianId: string
   start: number
@@ -245,7 +278,9 @@ export interface State {
   emails: Email[]
   confirmLinks: Record<string, ConfirmLink>
   cancelLinks: Record<string, string>
-  history: HistoryEntry[]
+  waitlist: WaitlistEntry[]
+  holds: Hold[]
+  releases: Release[]
   languages: Record<string, Lang>
   mailDegraded: boolean
   denials: Denial[]
@@ -256,7 +291,7 @@ export function createState(now: number): State {
     now, seq: 1000, appointments: [], blocks: [], mdEntries: [],
     sync: { connected: true, pending: [], failing: false, failedRetries: 0, errorShown: false },
     wire: [], alerts: [], reminders: [], emails: [], confirmLinks: {}, cancelLinks: {},
-    history: [], languages: Object.fromEntries(USERS.map((u) => [u.id, u.lang])),
+    waitlist: [], holds: [], releases: [], languages: Object.fromEntries(USERS.map((u) => [u.id, u.lang])),
     mailDegraded: false, denials: [],
   }
 }

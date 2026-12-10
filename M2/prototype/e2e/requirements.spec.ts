@@ -45,6 +45,14 @@ const requestTime = async (page: Page, value: string) => {
 const freeTime = (page: Page) => page.locator('.time:not(:disabled)').first()
 const scheduleRow = (page: Page, text: string) => page.locator('.schedule tbody tr').filter({ hasText: text }).first()
 const mails = (page: Page) => page.locator('.mail')
+const entries = (page: Page) => page.locator('[data-entry]')
+const pick = (page: Page, field: string, label: string) =>
+  page.getByRole('combobox', { name: field, exact: true }).selectOption({ label })
+const dates = async (page: Page, from: string, to = from) => {
+  await pick(page, 'From', from)
+  await pick(page, 'To', to)
+}
+const ssoAs = (page: Page, name: RegExp) => page.getByRole('dialog').getByRole('button', { name }).click()
 
 test('R01 booking within the rules', async ({ page }) => {
   await start(page, 'R01')
@@ -76,7 +84,7 @@ test('R01 booking within the rules', async ({ page }) => {
   await expect(toast(page)).toContainText('only 1 future counselling')
 })
 
-test('R02 reschedule and cancel', async ({ page }) => {
+test('R02 reschedule', async ({ page }) => {
   await start(page, 'R02')
   const first = page.locator('[data-booking]').first()
   const bookingNo = (await first.getAttribute('data-booking'))!
@@ -85,13 +93,21 @@ test('R02 reschedule and cancel', async ({ page }) => {
   await button(page, /^Move to/).click()
   await expect(toast(page)).toContainText(`Rescheduled. ${bookingNo}`)
 
-  await page.locator(`[data-booking="${bookingNo}"]`).getByRole('button', { name: 'Cancel' }).click()
+  await jump(page, '11/12/2026 12:00')
+  await expect(page.locator('[data-booking]').getByRole('button')).toHaveCount(0)
+})
+
+test('R23 cancel until the start', async ({ page }) => {
+  await start(page, 'R23')
+  const first = page.locator('[data-booking]').first()
+  const bookingNo = (await first.getAttribute('data-booking'))!
+  await first.getByRole('button', { name: 'Cancel' }).click()
   await expect(screen(page, 'P-CancelConfirm')).toBeVisible()
   await button(page, 'Yes, cancel it').click()
-  await expect(toast(page)).toContainText('The slot is free again')
+  await expect(toast(page)).toContainText('The slot has been released')
   await expect(page.locator(`[data-booking="${bookingNo}"]`)).toContainText('Cancelled')
 
-  await jump(page, '11/12/2026 12:00')
+  await jump(page, '09/12/2026 11:01')
   await expect(page.locator('[data-booking]').getByRole('button')).toHaveCount(0)
 })
 
@@ -106,7 +122,7 @@ test('R03 university sign-on only', async ({ page }) => {
   await expect(page.locator('input[type=password]')).toHaveCount(0)
 })
 
-test('R04 two reminders, withdrawn on reschedule', async ({ page }) => {
+test('R04 two reminders', async ({ page }) => {
   await start(page, 'R04')
   await expect(mails(page)).toHaveCount(0)
   await button(page, 'Next event').click()
@@ -115,18 +131,9 @@ test('R04 two reminders, withdrawn on reschedule', async ({ page }) => {
   await button(page, 'Next event').click()
   await expect(mails(page)).toHaveCount(2)
   await expect(mails(page).first()).toContainText('3h reminder')
-
-  await button(page, 'Restart').click()
-  await button(page, 'Back to ClinicBook').click()
-  await signIn(page, 'Omar Hassan')
-  await button(page, 'Reschedule').click()
-  await freeTime(page).click()
-  await button(page, /^Move to/).click()
-  await behindTheScenes(page, 'Reminder send log')
-  await expect(page.getByTestId('send-log').locator('tr').filter({ hasText: 'withdrawn' })).toHaveCount(2)
 })
 
-test('R05 one-time confirm link and cancel link', async ({ page }) => {
+test('R05 one-time confirm link', async ({ page }) => {
   await start(page, 'R05')
   await button(page, 'Confirm attendance').click()
   await expect(screen(page, 'P-Confirmed')).toContainText('Booking number')
@@ -134,9 +141,27 @@ test('R05 one-time confirm link and cancel link', async ({ page }) => {
   await button(page, 'Back to the mailbox').click()
   await button(page, 'Confirm attendance').click()
   await expect(screen(page, 'P-Confirmed')).toContainText('already been used')
-  await button(page, 'Back to the mailbox').click()
+})
+
+test('R24 reminders follow a change', async ({ page }) => {
+  await start(page, 'R24')
+  const withdrawn = page.getByTestId('send-log').locator('tr').filter({ hasText: 'withdrawn' })
+  await button(page, 'Reschedule').click()
+  await freeTime(page).click()
+  await button(page, /^Move to/).click()
+  await behindTheScenes(page, 'Reminder send log')
+  await expect(withdrawn).toHaveCount(2)
+  await button(page, 'Back to ClinicBook').click()
   await button(page, 'Cancel').click()
-  await page.getByRole('dialog').getByRole('button', { name: /Sofia Rossi/ }).click()
+  await button(page, 'Yes, cancel it').click()
+  await behindTheScenes(page, 'Reminder send log')
+  await expect(withdrawn).toHaveCount(4)
+})
+
+test('R25 the cancel link needs a login', async ({ page }) => {
+  await start(page, 'R25')
+  await button(page, 'Cancel').click()
+  await ssoAs(page, /Sofia Rossi/)
   await expect(screen(page, 'P-CancelConfirm')).toBeVisible()
   await button(page, 'Yes, cancel it').click()
   await expect(toast(page)).toContainText('Cancelled')
@@ -153,7 +178,7 @@ test('R06 delivery target', async ({ page }) => {
 
 test('R07 who sees and does what', async ({ page }) => {
   await start(page, 'R07')
-  for (const attempt of ['Nurse marks an arrival', 'Physician books an appointment',
+  for (const attempt of ['Nurse adds a waitlist entry', 'Physician books an appointment',
     'Patient Lena cancels another patient’s appointment', 'Dr. Haddad cancels a colleague’s appointment']) {
     await button(page, attempt).click()
     await expect(toast(page)).toContainText('Access denied')
@@ -195,6 +220,7 @@ test('R08 stored records are unreadable', async ({ page }) => {
   await start(page, 'R08')
   await expect(screen(page, 'P-EncryptionStatus')).toContainText('PASS: none of')
   await expect(screen(page, 'P-EncryptionStatus')).toContainText('Control')
+  await expect(button(page, 'Decrypt with key')).toHaveCount(3) // one booking and two waitlist entries
   await button(page, 'Decrypt with key').first().click()
   await expect(screen(page, 'P-EncryptionStatus').locator('pre')).toContainText('bookingNo')
   const stored = await page.evaluate(() => localStorage.getItem('clinicbook.encrypted-records'))
@@ -203,59 +229,20 @@ test('R08 stored records are unreadable', async ({ page }) => {
 })
 
 test('R09 every message is neutral', async ({ page }) => {
-  const personal = /Sofia|Rossi|S-207745|ounsel|Lindgren/
+  const personal = /Omar|Hassan|Sofia|Rossi|S-207745|ounsel|Beratung|Lindgren/
   await start(page, 'R09')
   await expect(mails(page).first().locator('pre')).not.toContainText(personal)
   await button(page, 'Confirm attendance').click()
   await expect(screen(page, 'P-Confirmed')).toContainText('Attendance confirmed')
   await expect(screen(page, 'P-Confirmed')).not.toContainText(personal)
-  await button(page, 'Back to the mailbox').click()
-  await button(page, 'Next event').click()
-  await expect(mails(page)).toHaveCount(2)
-  await jump(page, '10/12/2026 10:31')
-  await expect(mails(page)).toHaveCount(3)
-  await expect(mails(page).first()).toContainText('Missed appointment')
-  for (const body of await mails(page).locator('pre').all()) await expect(body).not.toContainText(personal)
-})
-
-test('R10 no-show and late cancellation', async ({ page }) => {
-  await start(page, 'R10')
-  await jump(page, '07/12/2026 11:21')
-  await expect(scheduleRow(page, 'Omar Hassan')).toContainText('No-show')
-  await signOut(page)
-  await signIn(page, 'Lena Hoffmann')
-  await jump(page, '08/12/2026 08:00')
-  await button(page, 'Stornieren').click()
-  await expect(screen(page, 'P-CancelConfirm')).toContainText('späte Absage')
-  await button(page, 'Ja, stornieren').click()
-  await button(page, 'Mein Verlauf').click()
-  await expect(screen(page, 'P-MyHistory')).toContainText('Späte Absage')
-})
-
-test('R11 correct a no-show until 23:59', async ({ page }) => {
-  await start(page, 'R11')
-  await button(page, 'Mark arrival').first().click()
-  await expect(toast(page)).toContainText('arrival marked')
-  await expect(scheduleRow(page, 'Omar Hassan')).toContainText('Arrived')
-  await behindTheScenes(page, 'Mail server')
-  await expect(screen(page, 'P-WarningEmail')).toBeVisible()
-
-  await button(page, 'Restart').click()
-  await jump(page, '08/12/2026 00:00')
-  await scheduleRow(page, 'Omar Hassan').getByRole('button', { name: 'Mark arrival' }).click()
-  await expect(toast(page)).toContainText('correction time frame has expired')
-})
-
-test('R12 warning only for a no-show', async ({ page }) => {
-  await start(page, 'R12')
-  await expect(page.locator('[data-screen="P-WarningEmail"]')).toHaveCount(1)
   await button(page, 'Back to ClinicBook').click()
-  await signIn(page, 'Lena Hoffmann')
-  await jump(page, '08/12/2026 08:00')
-  await button(page, 'Stornieren').click()
-  await button(page, 'Ja, stornieren').click()
+  await signIn(page, 'Omar Hassan')
+  await button(page, 'Cancel').click()
+  await button(page, 'Yes, cancel it').click()
   await behindTheScenes(page, 'Mail server')
-  await expect(page.locator('[data-screen="P-WarningEmail"]')).toHaveCount(1)
+  await expect(mails(page)).toHaveCount(2)
+  await expect(mails(page).first()).toContainText('waitlist offer')
+  for (const body of await mails(page).locator('pre').all()) await expect(body).not.toContainText(personal)
 })
 
 test('R13 changes cross within 60 seconds', async ({ page }) => {
@@ -275,10 +262,10 @@ test('R13 changes cross within 60 seconds', async ({ page }) => {
   await expect(log).toHaveCount(before + 2)
   await expect(log.first()).toContainText('to MediDesk')
   for (const delay of await log.locator('td:nth-child(4)').allInnerTexts()) expect(parseInt(delay)).toBeLessThanOrEqual(60)
-  await expect(page.getByTestId('exchange-log')).not.toContainText(/@|\+49|no-show|arrived/)
+  await expect(page.getByTestId('exchange-log')).not.toContainText(/@|\+49|waitlist/i)
 })
 
-test('R14 MediDesk wins, bookings are kept', async ({ page }) => {
+test('R14 MediDesk wins on a free slot', async ({ page }) => {
   await start(page, 'R14')
   const blocks = page.getByTestId('cb-blocks').locator('li')
   await expect(blocks).toHaveCount(1)
@@ -286,12 +273,9 @@ test('R14 MediDesk wins, bookings are kept', async ({ page }) => {
   await expect(blocks).toHaveCount(2)
   await button(page, 'Run sync check').click()
   await expect(blocks).toHaveCount(1)
-  await button(page, 'Block a booked slot in MediDesk').click()
-  await button(page, '+1 min').click()
-  await expect(page.locator('[data-screen="P-Conflict"].banner')).toContainText('The booking was kept')
 })
 
-test('R15 retry, error and replay', async ({ page }) => {
+test('R15 retry and error', async ({ page }) => {
   await start(page, 'R15')
   const error = page.locator('.banner[data-screen="P-SyncError"]')
   await button(page, 'Disconnect MediDesk').click()
@@ -300,10 +284,142 @@ test('R15 retry, error and replay', async ({ page }) => {
   await expect(error).toHaveCount(0)
   await button(page, '+1 min').click()
   await expect(error).toBeVisible()
+})
+
+test('R26 booked and held slots are kept', async ({ page }) => {
+  await start(page, 'R26')
+  const alert = page.locator('.banner[data-screen="P-Conflict"]')
+  await button(page, 'Block a booked slot in MediDesk').click()
+  await button(page, '+1 min').click()
+  await expect(alert.filter({ hasText: 'The booking was kept' })).toBeVisible()
+  await button(page, 'Block a held slot in MediDesk').click()
+  await button(page, '+1 min').click()
+  await expect(alert.filter({ hasText: 'The hold was kept' })).toBeVisible()
+})
+
+test('R27 recovery replays the waiting changes', async ({ page }) => {
+  await start(page, 'R27')
+  const error = page.locator('.banner[data-screen="P-SyncError"]')
+  const log = page.getByTestId('exchange-log').locator('tbody tr')
+  const before = await log.count()
+  await button(page, 'Disconnect MediDesk').click()
+  await button(page, 'Block next free time').click()
+  await button(page, 'Block next free time').click()
+  for (let i = 0; i < 4; i++) await button(page, '+1 min').click()
+  await expect(error).toBeVisible()
   await button(page, 'Reconnect MediDesk').click()
   await button(page, '+1 min').click()
   await expect(error).toHaveCount(0)
   await expect(page.getByText('0 change(s) waiting')).toBeVisible()
+  await expect(log).toHaveCount(before + 2)
+})
+
+test('R16 join the waitlist', async ({ page }) => {
+  await start(page, 'R16')
+  const join = () => button(page, 'Join waitlist').click()
+  await pick(page, 'Appointment type', 'Counselling')
+  await dates(page, 'Thu, 10 Dec 2026')
+  await join()
+  await expect(entries(page)).toHaveCount(1)
+
+  await dates(page, 'Wed, 09 Dec 2026')
+  await join()
+  await expect(toast(page)).toContainText('still a free slot')
+  await expect(page.getByTestId('free-slots').getByRole('button').first()).toBeVisible()
+  await expect(entries(page)).toHaveCount(1)
+
+  await dates(page, 'Thu, 10 Dec 2026')
+  await join()
+  await join()
+  await expect(entries(page)).toHaveCount(3)
+  await join()
+  await expect(toast(page)).toContainText('already 3 active waitlist entries')
+
+  await signOut(page)
+  await signIn(page, 'Jana Novak')
+  await button(page, 'Waitlist').click()
+  await pick(page, 'Patient', 'Lena Hoffmann')
+  await pick(page, 'Appointment type', 'Counselling')
+  await dates(page, 'Thu, 10 Dec 2026')
+  await join()
+  await expect(entries(page)).toHaveCount(4)
+})
+
+test('R17 leave the waitlist', async ({ page }) => {
+  await start(page, 'R17')
+  await expect(entries(page)).toHaveCount(1)
+  await button(page, 'Leave waitlist').click()
+  await expect(entries(page)).toHaveCount(0)
+  await signOut(page)
+  await signIn(page, 'Jana Novak')
+  await button(page, 'Waitlist').click()
+  await expect(entries(page)).toHaveCount(1)
+  await button(page, 'Leave waitlist').click()
+  await expect(entries(page)).toHaveCount(0)
+})
+
+test('R18 a released slot is held, or freed under 2 hours', async ({ page }) => {
+  await start(page, 'R18')
+  const cancelIt = async () => {
+    await button(page, 'Cancel').click()
+    await button(page, 'Yes, cancel it').click()
+  }
+  await cancelIt()
+  await behindTheScenes(page, 'Slot release')
+  await expect(page.getByTestId('holds')).toContainText('held for Sofia Rossi')
+  await button(page, '+1 min').click()
+  await behindTheScenes(page, 'MediDesk')
+  await page.getByLabel('Clinician', { exact: true }).selectOption('lindgren')
+  await expect(screen(page, 'P-Sync')).toContainText('held')
+
+  await button(page, 'Restart').click()
+  await jump(page, '10/12/2026 08:40')
+  await cancelIt()
+  await behindTheScenes(page, 'Slot release')
+  await expect(page.getByTestId('holds')).toContainText('No active hold')
+  await expect(page.getByTestId('release-log')).toContainText('less than 2 hours')
+})
+
+test('R19 the offer e-mail', async ({ page }) => {
+  await start(page, 'R19')
+  await expect(mails(page)).toHaveCount(1)
+  const body = mails(page).first().locator('pre')
+  await expect(body).toContainText('Booking number')
+  await expect(body).not.toContainText(/Sofia|Rossi|ounsel|Lindgren/)
+  await expect(button(page, 'Accept')).toBeVisible()
+})
+
+test('R20 accept an offer after signing in', async ({ page }) => {
+  await start(page, 'R20')
+  const accept = async (name: RegExp) => {
+    await button(page, 'Accept').click()
+    await ssoAs(page, name)
+  }
+  await accept(/Omar Hassan/)
+  await expect(screen(page, 'P-AcceptOffer')).toContainText('different university account')
+  await behindTheScenes(page, 'Mail server')
+  await accept(/Sofia Rossi/)
+  await expect(screen(page, 'P-AcceptOffer')).toContainText('Appointment booked')
+  await button(page, 'See my appointments').click()
+  await expect(page.locator('[data-booking]')).toHaveCount(1)
+  await behindTheScenes(page, 'Mail server')
+  await accept(/Sofia Rossi/)
+  await expect(screen(page, 'P-AcceptOffer')).toContainText('no longer valid')
+})
+
+test('R21 an expired offer moves on, then the slot is free', async ({ page }) => {
+  await start(page, 'R21')
+  const holds = page.getByTestId('holds')
+  const later = async () => {
+    await button(page, 'Change time').click()
+    await button(page, '+15 min').click()
+    await button(page, 'Change time').click()
+  }
+  await expect(holds).toContainText('held for Sofia Rossi')
+  await later()
+  await expect(holds).toContainText('held for Lena Hoffmann')
+  await later()
+  await expect(holds).toContainText('No active hold')
 })
 
 // ---------- usability checks ----------
@@ -317,7 +433,8 @@ test('the start page shows only ClinicBook and the demo bar', async ({ page }) =
 
 test('a dialog for a low row opens on screen', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 560 })
-  await start(page, 'R10')
+  await page.goto('/')
+  await signIn(page, 'Jana Novak')
   await page.locator('.schedule tbody tr').last().getByRole('button', { name: 'Cancel' }).click()
   await expect(screen(page, 'P-CancelConfirm')).toBeInViewport()
   await button(page, 'Yes, cancel it').click()
@@ -338,7 +455,8 @@ test('a patient can book on a phone without sideways scrolling', async ({ page }
 })
 
 test('the reschedule dialog opens on the day and time the appointment has now', async ({ page }) => {
-  await start(page, 'R10')
+  await page.goto('/')
+  await signIn(page, 'Jana Novak')
   await scheduleRow(page, 'Lena Hoffmann').getByRole('button', { name: 'Reschedule' }).click()
   await expect(button(page, 'Tue, 08 Dec 2026')).toHaveAttribute('aria-pressed', 'true')
   await expect(button(page, '10:00 current time')).toBeDisabled()
@@ -375,7 +493,7 @@ test('every ClinicBook button is large enough to tap on a phone', async ({ page 
   await page.setViewportSize({ width: 375, height: 740 })
   await page.goto('/')
   await signIn(page, 'Omar Hassan')
-  for (const view of ['My appointments', 'Book appointment', 'My history']) {
+  for (const view of ['My appointments', 'Book appointment', 'Waitlist']) {
     await button(page, view).click()
     const small = await page.locator('.surface button:visible').evaluateAll((list) => list
       .filter((b) => b.getBoundingClientRect().height < 40 && !b.classList.contains('link'))
@@ -389,7 +507,7 @@ test('every ClinicBook button is large enough to tap on a phone', async ({ page 
 test('a pop-up message closes by itself after 8 seconds', async ({ page }) => {
   await page.clock.install()
   await start(page, 'R07')
-  await button(page, 'Nurse marks an arrival').click()
+  await button(page, 'Nurse adds a waitlist entry').click()
   await expect(toast(page)).toContainText('Access denied')
   await page.clock.runFor(7000)
   await expect(toast(page)).toBeVisible()
@@ -400,7 +518,7 @@ test('a pop-up message closes by itself after 8 seconds', async ({ page }) => {
 test('a newer pop-up gets its own full 8 seconds', async ({ page }) => {
   await page.clock.install()
   await start(page, 'R07')
-  await button(page, 'Nurse marks an arrival').click()
+  await button(page, 'Nurse adds a waitlist entry').click()
   await page.clock.runFor(6000)
   await button(page, 'Physician books an appointment').click()
   await page.clock.runFor(6000)

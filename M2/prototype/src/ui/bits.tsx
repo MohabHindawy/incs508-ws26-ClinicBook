@@ -1,7 +1,7 @@
 // Small building blocks shared by the screens.
 import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
-import { BadgeCheck, CalendarCheck, CalendarClock, CalendarX, CircleAlert, HeartPulse, MessagesSquare, Stethoscope } from 'lucide-react'
+import { BadgeCheck, CalendarClock, CalendarX, HeartPulse, MessagesSquare, Stethoscope } from 'lucide-react'
 import type { AppointmentView } from '../domain/access.ts'
 import { parseDateTimeInput } from '../domain/dates.ts'
 import type { ApptType, Role, Text } from '../domain/model.ts'
@@ -27,7 +27,7 @@ export function Avatar({ name }: { name: string }) {
 }
 
 const STATUS_ICONS: Record<AppointmentView['status'], typeof Stethoscope> = {
-  booked: CalendarClock, scheduled: CalendarClock, cancelled: CalendarX, arrived: CalendarCheck, 'no-show': CircleAlert,
+  booked: CalendarClock, cancelled: CalendarX,
 }
 
 /** A status is told by icon and word, never by colour alone. */

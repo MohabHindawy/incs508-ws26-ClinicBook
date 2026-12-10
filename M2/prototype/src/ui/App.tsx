@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft, CalendarDays, CalendarPlus, CircleCheck, CircleHelp, CircleX, History, LayoutList, LogIn, LogOut,
+  ArrowLeft, CalendarDays, CalendarPlus, CircleCheck, CircleHelp, CircleX, Hourglass, LayoutList, LogIn, LogOut,
   RefreshCwOff, ShieldCheck, TriangleAlert, X,
 } from 'lucide-react'
 import { signIn } from '../domain/booking.ts'
 import { userById } from '../domain/model.ts'
-import type { Lang, Result, Role, State, Text } from '../domain/model.ts'
+import type { Appointment, Lang, Result, Role, State, Text } from '../domain/model.ts'
+import { acceptOffer } from '../domain/waitlist.ts'
 import { Avatar, ROLE_NAMES } from './bits.tsx'
 import { Logo } from './brand.tsx'
 import { AppContext, NOTICE_MS, TOOL_PAGES, Trace, useApp } from './context.tsx'
-import type { App as AppApi, Notice, Page } from './context.tsx'
+import type { App as AppApi, LoginTarget, Notice, Page } from './context.tsx'
 import { DemoBar, StepsPanel } from './DemoControls.tsx'
-import { BookPage, HelpPage, HistoryPage, HomePage, MyAppointmentsPage, PrivacyPage, SsoDialog } from './PatientScreens.tsx'
+import { BookPage, HelpPage, HomePage, MyAppointmentsPage, PrivacyPage, SsoDialog } from './PatientScreens.tsx'
 import { demoWorld, SCENARIOS, worldFor } from './scenarios.ts'
 import { SchedulePage } from './StaffScreens.tsx'
 import { EncryptionPage, MailPage, MediDeskPage, RolesPage, SendLogPage } from './SystemScreens.tsx'
+import { AcceptPage, ReleasePage, WaitlistPage } from './WaitlistScreens.tsx'
 
 const homeFor = (role?: Role): Page => (!role ? 'home' : role === 'patient' ? 'mine' : 'schedule')
 
@@ -27,13 +29,14 @@ export function App() {
   const [guestLang, setGuestLang] = useState<Lang>('en')
   const [notice, setNotice] = useState<Notice>()
   const [focusAppt, setFocusAppt] = useState<string>()
-  const [sso, setSso] = useState<{ then?: { page: Page; apptId?: string } }>()
+  const [sso, setSso] = useState<{ then?: LoginTarget }>()
+  const [offer, setOffer] = useState<Result<Appointment>>()
   const [scenarioId, setScenarioId] = useState<string>()
   const [stepsOpen, setStepsOpen] = useState(false)
   // Remounts the open page when a demo is loaded or reset, so no half-finished form survives.
   const [round, setRound] = useState(0)
 
-  // Each new message restarts the timer. The R15 and R14 banners are not pop-ups and stay put.
+  // Each new message restarts the timer. The R15 and R26 banners are not pop-ups and stay put.
   useEffect(() => {
     if (!notice) return
     const timer = setTimeout(() => setNotice(undefined), NOTICE_MS)
@@ -67,11 +70,14 @@ export function App() {
     setFocusAppt(sso?.then?.apptId)
     setUserId(id)
     setSso(undefined)
+    const token = sso?.then?.offerToken
+    // R20: the Accept link takes effect only now, for the person who has just signed in.
+    if (token) setOffer(run((s) => acceptOffer(s, id, token)))
     go(next ?? sso?.then?.page ?? homeFor(result.value.role))
   }
 
   const api: AppApi = {
-    state, run, page, go, lang, tr, say, notice, setNotice, focusAppt, setFocusAppt, signInAs,
+    state, run, page, go, lang, tr, say, notice, setNotice, focusAppt, setFocusAppt, signInAs, offer,
     user: userId ? userById(userId) : undefined,
     requireLogin: (then) => {
       setNotice(undefined)
@@ -154,23 +160,29 @@ function CurrentPage() {
   if (page === 'roles') return <RolesPage />
   if (page === 'encryption') return <EncryptionPage />
   if (page === 'medidesk') return <MediDeskPage />
+  if (page === 'release') return <ReleasePage />
   if (page === 'help') return <HelpPage />
   if (page === 'privacy') return <PrivacyPage />
   if (!user) return <HomePage />
+  if (page === 'offer') return <AcceptPage />
   if (page === 'book' && (user.role === 'patient' || user.role === 'receptionist')) return <BookPage key={user.id} />
-  if (user.role === 'patient') return page === 'history' ? <HistoryPage /> : <MyAppointmentsPage />
+  if (page === 'waitlist' && (user.role === 'patient' || user.role === 'receptionist')) return <WaitlistPage key={user.id} />
+  if (user.role === 'patient') return <MyAppointmentsPage />
   return <SchedulePage key={user.id} />
 }
 
 function AppHeader() {
   const { user, page, go, tr, say, lang, setLang, requireLogin, signOut } = useApp()
-  const links: [Page, string, typeof History][] = []
+  const links: [Page, string, typeof Hourglass][] = []
   if (user?.role === 'patient') {
     links.push(['mine', tr('My appointments', 'Meine Termine'), CalendarDays],
-      ['book', tr('Book appointment', 'Termin buchen'), CalendarPlus], ['history', tr('My history', 'Mein Verlauf'), History])
+      ['book', tr('Book appointment', 'Termin buchen'), CalendarPlus], ['waitlist', tr('Waitlist', 'Warteliste'), Hourglass])
   } else if (user) {
     links.push(['schedule', tr('Schedule', 'Terminplan'), LayoutList])
-    if (user.role === 'receptionist') links.push(['book', tr('Book for a patient', 'Für Patient buchen'), CalendarPlus])
+    if (user.role === 'receptionist') {
+      links.push(['book', tr('Book for a patient', 'Für Patient buchen'), CalendarPlus],
+        ['waitlist', tr('Waitlist', 'Warteliste'), Hourglass])
+    }
   }
   return (
     <header className="app-head">
@@ -219,7 +231,7 @@ function ToolHeader() {
   )
 }
 
-/** R15 and R14: reception sees synchronisation errors and conflict alerts on every page. */
+/** R15 and R26: reception sees synchronisation errors and conflict alerts on every page. */
 function SyncBanner() {
   const { user, state, run, tr, say, page, go } = useApp()
   if (user?.role !== 'receptionist') return null
@@ -233,14 +245,14 @@ function SyncBanner() {
             `Synchronisation with MediDesk is failing. ${state.sync.pending.length} change(s) are waiting. ClinicBook keeps retrying.`,
             `Die Synchronisation mit MediDesk schlägt fehl. ${state.sync.pending.length} Änderung(en) warten. ClinicBook versucht es weiter.`,
           )}</span>
-          <Trace id="P-SyncError" reqs="R15" />
+          <Trace id="P-SyncError" reqs="R15, R27" />
         </div>
       )}
       {alerts.map((alert) => (
         <div className="banner warn" role="alert" key={alert.id} data-screen="P-Conflict">
           <TriangleAlert size={20} />
           <span>{say(alert.message)}</span>
-          <Trace id="P-Conflict" reqs="R14" />
+          <Trace id="P-Conflict" reqs="R26" />
           {page !== 'schedule' && <button onClick={() => go('schedule')}>{tr('Open schedule', 'Terminplan öffnen')}</button>}
           <button onClick={() => run((s) => { s.alerts.find((a) => a.id === alert.id)!.dismissed = true })}>
             {tr('Done', 'Erledigt')}

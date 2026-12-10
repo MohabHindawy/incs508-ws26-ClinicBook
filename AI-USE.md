@@ -67,3 +67,41 @@ Request: close pop-up messages after 8 seconds and show dates as day, month, yea
 - Replaced the browser's date boxes, which follow the computer's region setting, with `DD/MM/YYYY HH:MM` boxes that reject impossible dates. The date in the MediDesk exchange is now day first.
 - Added three rule tests for date entry and five browser tests. The tests for the new behaviour failed before the work and pass after it.
 - Results: 71 rule tests pass; 28 browser tests pass in three repeated runs; 2,560 random clicks showed no error.
+
+## Entry 2: Iteration 2 prototype
+
+| Field | Detail |
+| --- | --- |
+| Date | 2026-12-10 |
+| Tool | Claude Code (model: Claude Sonnet 5.5) |
+| Team member | Yassin Ahmed (16002450, `yassinyahya`) |
+| Files | `M2/prototype/` |
+
+The AI tool did not write or edit the SRS and did not choose its change tags.
+
+### Request (summarised)
+
+Update the prototype to the team's Iteration 2 SRS.
+
+### Purpose and output
+
+- Moved the prototype from `M1/prototype/` to `M2/prototype/`.
+- Added the waitlist feature (R16 to R21): joining and leaving, holds on released slots, the offer e-mail, acceptance after sign-on, expiry, and a view of released slots.
+- Added R23 to R27 and updated the behaviour of the modified requirements.
+- Removed the attendance-history feature (R10 to R12) with its screens, rules, e-mail and tests.
+- Updated the demo scenarios, tests and prototype README, including the implementation decisions the SRS leaves open.
+
+### How the output was verified, tested and modified
+
+**Checks run by the AI tool**
+
+- Before any change, the Iteration 1 prototype passed 71 rule tests and its build.
+- The new rule tests were written first and failed because the waitlist code did not exist.
+- 86 rule tests pass (`npm test`).
+- 36 browser tests pass (`npm run test:e2e`): one for each of the 23 active requirements and 13 usability and layout checks.
+- The TypeScript type check and the production build succeed (`npm run build`).
+- The waitlist page (desktop and phone width), the slot release view, both offer e-mails, German acceptance and the reception schedule were inspected in a browser with no console errors.
+
+**Modifications made after those checks**
+
+- Added spacing above the headings of the waitlist and slot release pages.

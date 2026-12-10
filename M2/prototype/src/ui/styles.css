@@ -231,9 +231,11 @@ p.hint svg { vertical-align: -2px; margin-right: .3rem; }
 .card-actions { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; padding: .75rem 1.2rem; background: var(--panel); border-top: 1px solid var(--line); }
 
 .badge { display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .2rem .7rem; font-size: .78rem; font-weight: 700; background: #e7eef0; color: var(--ink); white-space: nowrap; }
-.badge.booked, .badge.scheduled { background: var(--brand-soft); color: var(--brand-dark); }
-.badge.arrived { background: var(--ok-soft); color: var(--ok); }
-.badge.no-show { background: var(--bad-soft); color: var(--bad); }
+.badge.booked { background: var(--brand-soft); color: var(--brand-dark); }
+.badge.ok { background: var(--ok-soft); color: var(--ok); }
+.badge.bad { background: var(--bad-soft); color: var(--bad); }
+.badge.held { background: #fdf0d5; color: #7a4b00; white-space: normal; }
+[data-screen="P-SlotRelease"] h3, [data-screen="P-WaitlistJoin"] h3 { margin-top: 1.5rem; }
 .badge.today { background: var(--brand); color: #fff; }
 .badge.counselling { background: #eee6fb; color: #50308a; margin-left: .4rem; }
 p[role=status] .badge { white-space: normal; margin: .15rem 0; }

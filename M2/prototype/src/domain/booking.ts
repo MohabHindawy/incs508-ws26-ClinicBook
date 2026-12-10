@@ -1,11 +1,12 @@
-// F1 (book, reschedule, cancel, sign in) and the F4 actions tied to them.
+// F1: sign in, book, reschedule and cancel.
 // Every function checks BR-02 first, so no screen can bypass the rules (SRS 5.3).
 import { canDo, deny } from './access.ts'
-import { fail, LATE_WITHIN, MAX_FUTURE, MAX_FUTURE_COUNSELLING, nextSeq, ok, TYPE_RULES, userById } from './model.ts'
+import { fail, nextSeq, ok, TYPE_RULES, userById } from './model.ts'
 import type { Appointment, ApptType, Result, State, User } from './model.ts'
 import { scheduleReminders, withdrawReminders } from './messages.ts'
-import { addDays, inWindow, isOnGrid, isTaken, providersFor, startOfDay } from './slots.ts'
+import { inWindow, isOnGrid, isTaken, limitFailure, providersFor } from './slots.ts'
 import { pushAppointment } from './sync.ts'
+import { releaseSlot } from './waitlist.ts'
 
 /** R03: stands in for the University SSO. There is deliberately no password anywhere. */
 export function signIn(userId: string): Result<User> {
@@ -50,15 +51,8 @@ export function book(state: State, actorId: string, input: BookInput): Result<Ap
   const time = checkTime(state, type, start)
   if (!time.ok) return time
 
-  const future = state.appointments.filter((a) => a.patientId === patientId && a.status !== 'cancelled' && a.start > state.now)
-  if (type === 'counselling' && future.filter((a) => a.type === 'counselling').length >= MAX_FUTURE_COUNSELLING) {
-    return fail('LIMIT_COUNSELLING', `BR-07 limit: only ${MAX_FUTURE_COUNSELLING} future counselling appointment is allowed.`,
-      `BR-07 Begrenzung: Nur ${MAX_FUTURE_COUNSELLING} zukünftiger Beratungstermin ist erlaubt.`)
-  }
-  if (future.length >= MAX_FUTURE) {
-    return fail('LIMIT_FUTURE', `BR-07 limit: at most ${MAX_FUTURE} future appointments at a time.`,
-      `BR-07 Begrenzung: Höchstens ${MAX_FUTURE} zukünftige Termine gleichzeitig.`)
-  }
+  const limit = limitFailure(state, patientId, type)
+  if (limit) return limit
 
   const durationMin = TYPE_RULES[type].durationMin
   const clinician = providersFor(type)
@@ -91,26 +85,14 @@ function changeable(state: State, actorId: string, apptId: string, action: 'resc
   return ok(appt)
 }
 
-export const isLateNow = (state: State, actorId: string, appt: { start: number }) =>
-  userById(actorId).role === 'patient' && appt.start - state.now <= LATE_WITHIN
-
-/** R10: only a patient's own change inside the BR-04 time frame is recorded. */
-function recordIfLate(state: State, actorId: string, appt: Appointment) {
-  if (!isLateNow(state, actorId, appt)) return
-  state.history.push({
-    id: `hist-${nextSeq(state)}`, apptId: appt.id, patientId: appt.patientId,
-    kind: 'late-cancellation', apptStart: appt.start,
-  })
-}
-
 export function cancel(state: State, actorId: string, apptId: string): Result<Appointment> {
   const found = changeable(state, actorId, apptId, 'cancel')
   if (!found.ok) return found
   const appt = found.value
-  recordIfLate(state, actorId, appt)
   appt.status = 'cancelled'
   withdrawReminders(state, appt.id)
   pushAppointment(state, appt)
+  releaseSlot(state, appt) // R23, R18
   return ok({ ...appt })
 }
 
@@ -133,33 +115,13 @@ export function reschedule(
   if (!clinician || (newStart === appt.start && clinician.id === appt.clinicianId)) return slotTaken()
 
   // All checks passed. Only now is the original touched (SRS 5.2, failed changes).
-  recordIfLate(state, actorId, appt)
+  const previous = { ...appt }
   appt.start = newStart
   appt.clinicianId = clinician.id
   appt.confirmedAt = undefined
   withdrawReminders(state, appt.id)
   scheduleReminders(state, appt)
   pushAppointment(state, appt)
-  return ok({ ...appt })
-}
-
-/** BR-02 arrival marking, including the R11 correction of a recorded no-show. */
-export function markArrival(state: State, actorId: string, apptId: string): Result<Appointment> {
-  const appt = state.appointments.find((a) => a.id === apptId)
-  if (!appt || !canDo(userById(actorId), 'arrive', appt)) return deny(state, actorId, 'mark arrival')
-
-  if (appt.status === 'no-show') {
-    if (state.now >= addDays(appt.start, 1)) { // BR-06: until 23:59 on the appointment day
-      return fail('CORRECTION_EXPIRED', 'The correction time frame has expired (BR-06). The no-show stays recorded.',
-        'Die Korrekturfrist ist abgelaufen (BR-06). Der versäumte Termin bleibt vermerkt.')
-    }
-    state.history = state.history.filter((h) => !(h.apptId === appt.id && h.kind === 'no-show'))
-  } else if (appt.status !== 'booked') {
-    return fail('NOT_ACTIVE', 'This appointment is not waiting for an arrival.', 'Für diesen Termin wird keine Ankunft erwartet.')
-  } else if (startOfDay(appt.start) > state.now) {
-    return fail('NOT_TODAY', 'Arrival can only be marked on the day of the appointment.',
-      'Die Ankunft kann nur am Termintag vermerkt werden.')
-  }
-  appt.status = 'arrived'
+  releaseSlot(state, previous) // R02, R18
   return ok({ ...appt })
 }
