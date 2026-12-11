@@ -6,7 +6,7 @@ Prepared by _Mohab Khaled, Ahmed Alaa, Mohammed Fady, Yassin Ahmed, Moaz Abozaid
 
 Koret elbo3bo3
 	
-10/12/2026
+11/12/2026
 
 ---
 
@@ -81,7 +81,7 @@ Koret elbo3bo3
 |Name|Date|Reason For Changes|Version|
 |:--|:--|:--|:--|
 |Mohab Khaled, Ahmed Alaa, Mohammed Fady, Yassin Ahmed, Moaz Abozaid, Sam Shady, Yusuf Eser|30/11/2026|Initial complete SRS release covering features F1–F5, business rules, traceability matrix, and prototype index.|1.0|
-|Mohab Khaled, Ahmed Alaa, Mohammed Fady, Yassin Ahmed, Moaz Abozaid, Sam Shady, Yusuf Eser|10/12/2026|Itr2 (Milestone 2): feature F4 removed, feature F6 (waitlist) added, compound requirements split, inconsistencies fixed, all changes tagged [new], [modified] or [deleted].|2.0|
+|Mohab Khaled, Ahmed Alaa, Mohammed Fady, Yassin Ahmed, Moaz Abozaid, Sam Shady, Yusuf Eser|11/12/2026|Itr2 (Milestone 2): feature F4 removed, feature F6 (waitlist) added, compound requirements split, inconsistencies fixed, all changes tagged [new], [modified] or [deleted].|2.0|
 
 ---
 
